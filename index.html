@@ -56,7 +56,7 @@
       width: 100%; height: 42px; padding: 8px 12px; border: 1.5px solid var(--border-strong);
       border-radius: 10px; font-size: 14px; background: #FFFFFF; color: #000000;
     }
-    textarea.form-control { height: auto; min-height: 68px; }
+    textarea.form-control { height: auto; min-height: 64px; }
     .form-control:focus { outline: none; border-color: var(--primary); }
     .role-option {
       display: flex; align-items: center; gap: 10px; padding: 10px 12px;
@@ -157,36 +157,52 @@
     th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; }
     th { background: var(--surface); font-weight: 800; }
 
-    /* MONITOR FULLSCREEN OVERLAY & RUNNING TEXT IKLAN */
+    /* MONITOR FULLSCREEN OVERLAY, YOUTUBE & RUNNING TEXT */
     #monitor-overlay {
       position: fixed; inset: 0; width: 100%; height: 100dvh; z-index: 900;
       background: #FFFFFF; display: flex; flex-direction: column; overflow: hidden;
     }
     .mon-header {
-      padding: 10px 18px; border-top: 6px solid var(--primary); border-bottom: 2px solid var(--border-strong);
+      padding: 8px 16px; border-top: 6px solid var(--primary); border-bottom: 2px solid var(--border-strong);
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      flex-shrink: 0;
     }
     .mon-body {
-      flex: 1; padding: 14px 16px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; overflow-y: auto;
+      flex: 1; padding: 12px 14px; display: grid;
+      grid-template-columns: 1.05fr 1.45fr 0.9fr; gap: 12px; overflow-y: auto;
     }
-    @media (max-width: 720px) { .mon-body { grid-template-columns: 1fr; } }
+    @media (max-width: 880px) {
+      .mon-body { grid-template-columns: 1fr; }
+    }
     .mon-now {
-      background: var(--primary); color: #FFFFFF; border-radius: 20px; padding: 20px;
+      background: var(--primary); color: #FFFFFF; border-radius: 18px; padding: 16px;
       display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
     }
     .mon-number {
-      background: #FFFFFF; color: var(--primary); font-size: clamp(44px, 10vw, 88px);
-      font-weight: 900; padding: 10px 30px; border-radius: 18px; margin: 12px 0; letter-spacing: 2px;
+      background: #FFFFFF; color: var(--primary); font-size: clamp(38px, 6vw, 72px);
+      font-weight: 900; padding: 8px 24px; border-radius: 16px; margin: 10px 0; letter-spacing: 2px;
+    }
+    .mon-media-box {
+      background: #0F172A; border: 2px solid var(--border-strong); border-radius: 18px;
+      overflow: hidden; display: flex; flex-direction: column; min-height: 220px;
+    }
+    .mon-media-top {
+      background: #1E293B; color: #FFFFFF; padding: 6px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; font-weight: 700;
+    }
+    .mon-media-frame {
+      flex: 1; width: 100%; height: 100%; border: none; min-height: 200px; background: #000000;
     }
     .mon-next {
-      border: 2px solid var(--border-strong); border-radius: 20px; padding: 14px; background: var(--surface);
+      border: 2px solid var(--border-strong); border-radius: 18px; padding: 12px; background: var(--surface);
+      overflow-y: auto;
     }
     .mon-ticker-bar {
       background: #0F172A; color: #FFFFFF; border-top: 4px solid var(--primary);
-      display: flex; align-items: center; height: 46px; overflow: hidden; flex-shrink: 0;
+      display: flex; align-items: center; height: 44px; overflow: hidden; flex-shrink: 0;
     }
     .mon-ticker-label {
-      background: var(--primary); color: #FFFFFF; font-size: 12.5px; font-weight: 900;
+      background: var(--primary); color: #FFFFFF; font-size: 12px; font-weight: 900;
       padding: 0 14px; height: 100%; display: flex; align-items: center; white-space: nowrap;
       letter-spacing: 0.5px; z-index: 2;
     }
@@ -194,7 +210,7 @@
       flex: 1; overflow: hidden; white-space: nowrap; position: relative;
     }
     .mon-ticker-text {
-      display: inline-block; padding-left: 100%; font-size: 15px; font-weight: 700;
+      display: inline-block; padding-left: 100%; font-size: 14.5px; font-weight: 700;
       color: #FFFFFF; animation: tickerMarquee 26s linear infinite;
     }
     @keyframes tickerMarquee {
@@ -216,6 +232,21 @@
     .modal-box {
       width: 100%; max-width: 460px; max-height: 90dvh; overflow-y: auto;
       background: #FFFFFF; border-radius: 16px; padding: 18px; border-top: 6px solid var(--primary);
+    }
+
+    /* PRINT STRUK 58MM ONLY */
+    #print-receipt-area { display: none; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #print-receipt-area, #print-receipt-area * { visibility: visible !important; }
+      #print-receipt-area {
+        display: block !important;
+        position: fixed; left: 0; top: 0; width: 58mm;
+        font-family: "Courier New", Courier, monospace;
+        font-size: 11px; line-height: 1.35; color: #000000; background: #FFFFFF;
+        padding: 4px;
+      }
+      @page { size: 58mm auto; margin: 0; }
     }
   </style>
 </head>
@@ -313,7 +344,8 @@
         </div>
         <div>
           <div style="font-size:16px;font-weight:900;">Praktek Mandiri Ns. Ari Andika, S. Kep</div>
-          <div style="font-size:11.5px;color:#475569;" id="header-clock">eRM, Kasir & Sistem Antrian Real-Time</div>
+          <div style="font-size:11.5px;color:#DC2626;font-weight:700;" id="header-sipp-display">SIPP: Belum diatur • Klik Akun / Cloud untuk mengisi</div>
+          <div style="font-size:11px;color:#475569;" id="header-clock">eRM, Kasir & Sistem Antrian Real-Time</div>
         </div>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -442,11 +474,11 @@
     <section id="tab-pemeriksaan" class="tab-panel hidden">
       <div class="grid-2">
         <div class="card">
-          <h3 class="card-title">🩺 Anamnesa & Tanda-Tanda Vital (TTV)</h3>
-          <p class="card-sub">Isi keluhan dan hasil pemeriksaan fisik pasien</p>
+          <h3 class="card-title">🩺 Anamnesa, TTV & Pemeriksaan Penunjang</h3>
+          <p class="card-sub">Isi keluhan, TTV, dan hasil cek lab sederhana (jika dilakukan)</p>
           <div class="form-group">
             <label class="form-label">Keluhan Utama & Riwayat Penyakit Sekarang *</label>
-            <textarea id="exam-complaint" class="form-control" placeholder="Contoh: Demam sejak 2 hari, batuk berdahak, nyeri tenggorokan..."></textarea>
+            <textarea id="exam-complaint" class="form-control" placeholder="Contoh: Kontrol luka post operasi, cek tensi & gula darah..."></textarea>
           </div>
           <div class="grid-3">
             <div class="form-group">
@@ -474,14 +506,45 @@
               <input type="number" step="0.1" id="exam-weight" class="form-control" placeholder="60" />
             </div>
           </div>
+
+          <div style="background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:10px;padding:10px;margin-bottom:12px;">
+            <div style="font-size:12.5px;font-weight:800;margin-bottom:8px;">🩸 Hasil Cek Lab Sederhana & Pengkajian Luka (Opsional)</div>
+            <div class="grid-3">
+              <div class="form-group" style="margin-bottom:6px;">
+                <label class="form-label">Gula Darah (mg/dL)</label>
+                <input type="number" id="exam-gds" class="form-control" placeholder="110" />
+              </div>
+              <div class="form-group" style="margin-bottom:6px;">
+                <label class="form-label">Asam Urat (mg/dL)</label>
+                <input type="number" step="0.1" id="exam-au" class="form-control" placeholder="5.4" />
+              </div>
+              <div class="form-group" style="margin-bottom:6px;">
+                <label class="form-label">Kolesterol (mg/dL)</label>
+                <input type="number" id="exam-chol" class="form-control" placeholder="185" />
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Kondisi & Ukuran Luka (Jika Perawatan Luka)</label>
+              <input type="text" id="exam-wound" class="form-control" placeholder="Contoh: Luka post op 7 cm bersih, jahitan baik, ganti balut modern" />
+            </div>
+          </div>
+
           <div class="form-group">
-            <label class="form-label">Diagnosa Keperawatan / Kerja</label>
-            <input type="text" id="exam-diagnosis" class="form-control" placeholder="Contoh: Hipertermia b.d proses infeksi / ISPA" />
+            <label class="form-label">Diagnosa Keperawatan (SDKI) / Kerja</label>
+            <input type="text" id="exam-diagnosis" class="form-control" placeholder="Contoh: Gangguan Integritas Kulit / Hipertermia" />
           </div>
           <div class="form-group">
-            <label class="form-label">Tindakan & Edukasi Keperawatan</label>
-            <textarea id="exam-notes" class="form-control" placeholder="Kompres hangat, anjurkan minum air putih hangat, istirahat cukup..."></textarea>
+            <label class="form-label">Tindakan & Edukasi Keperawatan (SIKI)</label>
+            <textarea id="exam-notes" class="form-control" placeholder="Perawatan luka steril, edukasi nutrisi tinggi protein & kontrol ulang 3 hari..."></textarea>
           </div>
+
+          <div style="background:#FEF2F2;border:1.5px solid #FCA5A5;border-radius:10px;padding:10px;margin-bottom:12px;">
+            <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;font-weight:700;color:#991B1B;">
+              <input type="checkbox" id="exam-consent" checked style="width:17px;height:17px;margin-top:2px;accent-color:#DC2626;" />
+              <span>Persetujuan Tindakan (Informed Consent): Pasien/keluarga telah mendapat penjelasan dan menyetujui tindakan keperawatan.</span>
+            </label>
+          </div>
+
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" id="btn-run-ai" class="btn btn-dark" style="flex:1;">🤖 Analisa Klinis AI</button>
             <button type="button" id="btn-to-kasir" class="btn btn-primary" style="flex:1;">💳 Lanjut ke Kasir &rarr;</button>
@@ -489,7 +552,7 @@
         </div>
         <div class="card">
           <h3 class="card-title">🤖 Rekomendasi Asisten Klinis AI</h3>
-          <p class="card-sub">Menyesuaikan keluhan, TTV, usia, dan stok obat yang tersedia</p>
+          <p class="card-sub">Menyesuaikan keluhan, TTV, hasil lab, dan stok obat yang tersedia</p>
           <div id="ai-output" style="font-size:13px;line-height:1.5;color:#334155;">
             Isi keluhan pasien di samping lalu klik <b>Analisa Klinis AI</b> untuk mendapatkan rekomendasi diagnosa dan obat dari stok klinik.
           </div>
@@ -622,8 +685,14 @@
     <!-- TAB 7: RIWAYAT PERIKSA -->
     <section id="tab-riwayat" class="tab-panel hidden">
       <div class="card">
-        <h3 class="card-title">🗂️ Riwayat Pemeriksaan & Transaksi</h3>
-        <p class="card-sub">Data tersinkron otomatis ke semua perangkat klinik</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <div>
+            <h3 class="card-title" style="margin:0;">🗂️ Riwayat Pemeriksaan, TTV & Laporan Keuangan</h3>
+            <p class="card-sub" style="margin:2px 0 0;">Tersinkron lengkap antar HP dan Tablet</p>
+          </div>
+          <button type="button" id="btn-export-csv" class="btn btn-dark btn-sm">📥 Export Laporan CSV</button>
+        </div>
+        <div id="records-summary" style="background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:10px;padding:10px;margin-bottom:10px;font-size:12.5px;font-weight:700;"></div>
         <div id="records-list"></div>
       </div>
     </section>
@@ -636,6 +705,21 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" id="btn-open-monitor" class="btn" style="background:#FFFFFF;color:#DC2626;">📺 Buka Layar Monitor TV</button>
           <button type="button" id="btn-test-voice" class="btn btn-dark">🔊 Tes Suara Pemanggilan</button>
+        </div>
+      </div>
+
+      <!-- KONTROL HIBURAN YOUTUBE LAYAR MONITOR -->
+      <div class="card">
+        <h3 class="card-title">🎬 Layar Hiburan YouTube di Papan Informasi TV</h3>
+        <p class="card-sub">Tempel link video/playlist YouTube atau klik preset edukasi kesehatan — langsung tampil di TV tanpa menutup nomor antrian</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <input type="url" id="yt-url-input" class="form-control" style="flex:1;min-width:210px;" placeholder="Tempel link YouTube (contoh: https://youtu.be/... atau playlist)" />
+          <button type="button" id="btn-set-youtube" class="btn btn-primary">📺 Tampilkan di TV</button>
+          <button type="button" id="btn-stop-youtube" class="btn btn-outline">⏹️ Matikan Video</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" data-yt-preset="https://www.youtube.com/watch?v=jfKfPfyJRdk">🎵 Musik Relaksasi Ruang Tunggu</button>
+          <button type="button" class="btn btn-outline btn-sm" data-yt-preset="https://www.youtube.com/watch?v=inpok4MKVLM">🧘 Edukasi Relaksasi & Pernapasan</button>
         </div>
       </div>
 
@@ -689,8 +773,8 @@
 <div id="monitor-overlay" class="hidden">
   <div class="mon-header">
     <div style="display:flex;align-items:center;gap:10px;">
-      <div class="clinic-logo" style="width:58px;height:58px;min-width:58px;">
-        <svg width="58" height="58" viewBox="0 0 100 100" fill="none">
+      <div class="clinic-logo" style="width:52px;height:52px;min-width:52px;">
+        <svg width="52" height="52" viewBox="0 0 100 100" fill="none">
           <defs>
             <path id="monTopArc" d="M 15,50 A 35,35 0 1,1 85,50" />
             <path id="monBottomArc" d="M 10,50 A 40,40 0 0,0 90,50" />
@@ -710,28 +794,53 @@
         </svg>
       </div>
       <div>
-        <div style="font-size:18px;font-weight:900;">Praktek Mandiri Ns. Ari Andika, S. Kep</div>
-        <div style="font-size:12px;color:#DC2626;font-weight:700;">PAPAN INFORMASI ANTRIAN PASIEN & PELAYANAN KEPERAWATAN</div>
+        <div style="font-size:17px;font-weight:900;">Praktek Mandiri Ns. Ari Andika, S. Kep</div>
+        <div style="font-size:11.5px;color:#DC2626;font-weight:700;">PAPAN INFORMASI ANTRIAN PASIEN & PELAYANAN KEPERAWATAN</div>
       </div>
     </div>
-    <div style="display:flex;align-items:center;gap:10px;">
-      <div id="mon-clock" style="font-size:13px;font-weight:800;"></div>
-      <button type="button" id="btn-close-monitor" class="btn btn-dark btn-sm">✕ Kembali ke Mode Admin</button>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div id="mon-clock" style="font-size:12.5px;font-weight:800;"></div>
+      <button type="button" id="btn-mon-quick-yt" class="btn btn-primary btn-sm">🎬 Ganti Video YouTube</button>
+      <button type="button" id="btn-close-monitor" class="btn btn-dark btn-sm">✕ Mode Admin</button>
     </div>
   </div>
   <div class="mon-body">
+    <!-- KOLOM 1: NOMOR ANTRIAN DIPANGGIL -->
     <div class="mon-now">
-      <div style="font-size:14px;font-weight:800;letter-spacing:1px;">NOMOR ANTRIAN DIPANGGIL</div>
+      <div style="font-size:13px;font-weight:800;letter-spacing:1px;">NOMOR ANTRIAN DIPANGGIL</div>
       <div id="mon-now-num" class="mon-number">---</div>
-      <div id="mon-now-name" style="font-size:24px;font-weight:900;">Menunggu Pemanggilan</div>
-      <div style="background:#FFFFFF;color:#DC2626;font-weight:900;padding:8px 18px;border-radius:10px;margin-top:16px;font-size:14px;">
+      <div id="mon-now-name" style="font-size:21px;font-weight:900;">Menunggu Pemanggilan</div>
+      <div style="background:#FFFFFF;color:#DC2626;font-weight:900;padding:7px 14px;border-radius:10px;margin-top:14px;font-size:13px;">
         SILAKAN MASUK RUANG PEMERIKSAAN
       </div>
     </div>
+
+    <!-- KOLOM 2: LAYAR HIBURAN YOUTUBE -->
+    <div class="mon-media-box">
+      <div class="mon-media-top">
+        <span>📺 TAYANGAN HIBURAN & EDUKASI RUANG TUNGGU</span>
+        <span id="mon-yt-status" style="color:#4ADE80;">● YouTube Aktif</span>
+      </div>
+      <iframe
+        id="mon-youtube-frame"
+        class="mon-media-frame"
+        src="https://www.youtube.com/embed/jfKfPfyJRdk?autoplay=1&mute=1&rel=0"
+        title="Hiburan Ruang Tunggu"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen>
+      </iframe>
+      <div id="mon-youtube-standby" class="hidden" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#FFFFFF;padding:18px;text-align:center;">
+        <div style="font-size:32px;margin-bottom:6px;">🏥</div>
+        <div style="font-size:15px;font-weight:800;">Selamat Datang di Ruang Tunggu</div>
+        <div style="font-size:12px;color:#CBD5E1;margin-top:4px;">Klik "Ganti Video YouTube" di pojok kanan atas untuk memutar tayangan hiburan</div>
+      </div>
+    </div>
+
+    <!-- KOLOM 3: ANTRIAN BERIKUTNYA -->
     <div class="mon-next">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <span style="font-size:15px;font-weight:900;">ANTRIAN BERIKUTNYA</span>
-        <span id="mon-wait-count" class="badge-red">Sisa: 0 Pasien</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:4px;">
+        <span style="font-size:14px;font-weight:900;">ANTRIAN BERIKUTNYA</span>
+        <span id="mon-wait-count" class="badge-red">Sisa: 0</span>
       </div>
       <div id="mon-next-list"></div>
     </div>
@@ -747,18 +856,28 @@
   </div>
 </div>
 
-<!-- ==================== 4. MODAL PENGATURAN CLOUD & AKUN ==================== -->
+<!-- ==================== 4. MODAL PENGATURAN CLOUD, AKUN & LEGALITAS SIPP ==================== -->
 <div id="cloud-modal" class="modal-backdrop hidden">
   <div class="modal-box">
-    <h3 class="card-title">⚙️ Akun Klinik & Sinkronisasi Lintas Perangkat</h3>
-    <p class="card-sub">Pastikan ID Klinik & URL Firebase sama di HP dan Tablet</p>
+    <h3 class="card-title">⚙️ Akun Klinik, Legalitas SIPP & Cloud</h3>
+    <p class="card-sub">Nomor SIPP & Alamat akan otomatis tampil pada Struk & Rekam Medis</p>
     <div class="form-group">
-      <label class="form-label">ID Klinik</label>
-      <input type="text" id="cfg-clinic-id" class="form-control" />
+      <label class="form-label">Nomor SIPP (Surat Izin Praktik Perawat)</label>
+      <input type="text" id="cfg-sipp" class="form-control" placeholder="Contoh: 503/0123/SIPP/2026" />
     </div>
     <div class="form-group">
-      <label class="form-label">PIN Klinik</label>
-      <input type="text" id="cfg-clinic-pin" class="form-control" />
+      <label class="form-label">Alamat Tempat Praktik</label>
+      <input type="text" id="cfg-clinic-address" class="form-control" placeholder="Contoh: Ds. Hargosari, Kec. Tanjungsari, Kab. Gunungkidul" />
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label">ID Klinik</label>
+        <input type="text" id="cfg-clinic-id" class="form-control" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">PIN Klinik</label>
+        <input type="text" id="cfg-clinic-pin" class="form-control" />
+      </div>
     </div>
     <div class="form-group">
       <label class="form-label">URL Firebase Realtime Database</label>
@@ -775,12 +894,59 @@
   </div>
 </div>
 
+<!-- ==================== 5. MODAL EDIT DATA PASIEN ==================== -->
+<div id="edit-patient-modal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <h3 class="card-title">✏️ Edit Data Pasien</h3>
+    <input type="hidden" id="edit-p-id" />
+    <div class="form-group">
+      <label class="form-label">Nama Lengkap Pasien *</label>
+      <input type="text" id="edit-p-name" class="form-control" />
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label">Jenis Kelamin</label>
+        <select id="edit-p-gender" class="form-control">
+          <option value="Laki-laki">Laki-laki</option>
+          <option value="Perempuan">Perempuan</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tanggal Lahir</label>
+        <input type="date" id="edit-p-dob" class="form-control" />
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label">No. HP / WhatsApp</label>
+        <input type="tel" id="edit-p-phone" class="form-control" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Riwayat Alergi</label>
+        <input type="text" id="edit-p-allergy" class="form-control" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Alamat Lengkap</label>
+      <input type="text" id="edit-p-address" class="form-control" />
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" id="btn-save-edit-patient" class="btn btn-primary" style="flex:1;">💾 Simpan Perubahan</button>
+      <button type="button" id="btn-close-edit-patient" class="btn btn-dark">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- AREA CETAK STRUK 58MM -->
+<div id="print-receipt-area"></div>
+
 <div id="toast" class="hidden"></div>
 
 <script>
 (function() {
   var DEFAULT_FB = "https://klinik-ari-andika-default-rtdb.asia-southeast1.firebasedatabase.app";
-  var LS_KEY = "erm_ari_andika_v5_state";
+  var DEFAULT_YT = "https://www.youtube.com/watch?v=jfKfPfyJRdk";
+  var LS_KEY = "erm_ari_andika_v7_state";
 
   var defaultMedicines = [
     { id: "M1", name: "Paracetamol 500mg (Strip)", price: 8000, stock: 40, updatedAt: 1 },
@@ -796,7 +962,17 @@
   ];
 
   var state = {
-    auth: { loggedIn: false, clinicId: "KLINIK-ARI-01", pin: "123456", role: "admin", firebaseUrl: DEFAULT_FB },
+    auth: {
+      loggedIn: false,
+      clinicId: "KLINIK-ARI-01",
+      pin: "123456",
+      role: "admin",
+      firebaseUrl: DEFAULT_FB,
+      sipp: "",
+      clinicAddress: "Ds. Hargosari, Kec. Tanjungsari, Kab. Gunungkidul"
+    },
+    youtubeUrl: DEFAULT_YT,
+    youtubeUpdatedAt: 0,
     patients: [],
     medicines: defaultMedicines.slice(),
     records: [],
@@ -810,6 +986,8 @@
     btChar: null
   };
 
+  var lastRenderedEmbed = "";
+
   function $(id) { return document.getElementById(id); }
 
   function showToast(msg) {
@@ -818,6 +996,48 @@
     t.classList.remove("hidden");
     clearTimeout(window._toastTimer);
     window._toastTimer = setTimeout(function() { t.classList.add("hidden"); }, 3200);
+  }
+
+  function parseYouTubeEmbedUrl(rawUrl) {
+    var url = (rawUrl || "").trim();
+    if (!url) return "";
+    var listMatch = url.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+    var vidMatch = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([a-zA-Z0-9_-]{11})/);
+    if (listMatch && !vidMatch) {
+      return "https://www.youtube.com/embed/videoseries?list=" + listMatch[1] + "&autoplay=1&rel=0";
+    }
+    if (vidMatch) {
+      var embed = "https://www.youtube.com/embed/" + vidMatch[1] + "?autoplay=1&rel=0";
+      if (listMatch) embed += "&list=" + listMatch[1];
+      return embed;
+    }
+    return "";
+  }
+
+  function updateMonitorYouTubePlayer() {
+    var frame = $("mon-youtube-frame");
+    var standby = $("mon-youtube-standby");
+    var statusEl = $("mon-yt-status");
+    if (!frame || !standby) return;
+
+    var embedUrl = parseYouTubeEmbedUrl(state.youtubeUrl);
+    if (!embedUrl) {
+      if (lastRenderedEmbed !== "") {
+        frame.src = "about:blank";
+        lastRenderedEmbed = "";
+      }
+      frame.classList.add("hidden");
+      standby.classList.remove("hidden");
+      if (statusEl) { statusEl.textContent = "● Video Nonaktif"; statusEl.style.color = "#94A3B8"; }
+    } else {
+      standby.classList.add("hidden");
+      frame.classList.remove("hidden");
+      if (statusEl) { statusEl.textContent = "● YouTube Aktif"; statusEl.style.color = "#4ADE80"; }
+      if (lastRenderedEmbed !== embedUrl) {
+        frame.src = embedUrl;
+        lastRenderedEmbed = embedUrl;
+      }
+    }
   }
 
   function saveLocal() {
@@ -829,11 +1049,20 @@
 
   function loadLocal() {
     try {
-      var raw = localStorage.getItem(LS_KEY);
+      var raw = localStorage.getItem(LS_KEY) || localStorage.getItem("erm_ari_andika_v6_state");
       if (raw) {
         var parsed = JSON.parse(raw);
         if (parsed && typeof parsed === "object") {
           state = Object.assign(state, parsed);
+          state.auth = Object.assign({
+            loggedIn: false,
+            clinicId: "KLINIK-ARI-01",
+            pin: "123456",
+            role: "admin",
+            firebaseUrl: DEFAULT_FB,
+            sipp: "",
+            clinicAddress: "Ds. Hargosari, Kec. Tanjungsari, Kab. Gunungkidul"
+          }, parsed.auth || {});
           if (!state.auth.firebaseUrl) state.auth.firebaseUrl = DEFAULT_FB;
           if (!Array.isArray(state.medicines) || state.medicines.length === 0) {
             state.medicines = defaultMedicines.slice();
@@ -869,6 +1098,12 @@
     var url = getFirebaseEndpoint();
     if (!url) return;
     var payload = {
+      clinicMeta: {
+        sipp: state.auth.sipp || "",
+        clinicAddress: state.auth.clinicAddress || ""
+      },
+      youtubeUrl: state.youtubeUrl || "",
+      youtubeUpdatedAt: state.youtubeUpdatedAt || 0,
       patients: state.patients,
       medicines: state.medicines,
       records: state.records,
@@ -902,6 +1137,16 @@
         pushCloud();
         return;
       }
+      if (data.clinicMeta) {
+        if (data.clinicMeta.sipp) state.auth.sipp = data.clinicMeta.sipp;
+        if (data.clinicMeta.clinicAddress) state.auth.clinicAddress = data.clinicMeta.clinicAddress;
+      }
+      if ((data.youtubeUpdatedAt || 0) > (state.youtubeUpdatedAt || 0)) {
+        state.youtubeUrl = data.youtubeUrl || "";
+        state.youtubeUpdatedAt = data.youtubeUpdatedAt || 0;
+        if ($("yt-url-input")) $("yt-url-input").value = state.youtubeUrl;
+      }
+
       var today = new Date().toISOString().slice(0, 10);
       state.patients = mergeById(state.patients, data.patients || []);
       if (Array.isArray(data.medicines) && data.medicines.length > 0) {
@@ -1097,6 +1342,36 @@
     }, 950);
   }
 
+  /* ==================== RECEIPT BUILDER ==================== */
+  function buildReceiptText() {
+    var ap = state.patients.find(function(p) { return p.id === state.activePatientId; });
+    var total = state.cart.reduce(function(acc, c) { return acc + c.price * c.qty; }, 0);
+    var paid = Number($("kasir-paid").value) || total;
+    var change = Math.max(0, paid - total);
+    var line = "--------------------------------\n";
+    var txt = "";
+    txt += "PRAKTEK MANDIRI KEPERAWATAN\n";
+    txt += "Ns. Ari Andika, S. Kep\n";
+    if (state.auth.sipp) txt += "SIPP: " + state.auth.sipp + "\n";
+    if (state.auth.clinicAddress) txt += state.auth.clinicAddress + "\n";
+    txt += line;
+    txt += "Tgl   : " + new Date().toLocaleString("id-ID") + "\n";
+    txt += "Pasien: " + (ap ? (ap.rm + " - " + ap.name) : "Pasien Umum") + "\n";
+    txt += line;
+    state.cart.forEach(function(item) {
+      txt += item.name + "\n";
+      txt += "  " + item.qty + " x " + formatRp(item.price) + " = " + formatRp(item.price * item.qty) + "\n";
+    });
+    txt += line;
+    txt += "TOTAL    : " + formatRp(total) + "\n";
+    txt += "TUNAI    : " + formatRp(paid) + "\n";
+    txt += "KEMBALI  : " + formatRp(change) + "\n";
+    txt += line;
+    txt += "Semoga Lekas Sembuh\n";
+    txt += "Terima Kasih Atas Kunjungan Anda\n\n\n";
+    return txt;
+  }
+
   /* ==================== RENDERING ==================== */
   function renderAll() {
     $("badge-patients").textContent = state.patients.length;
@@ -1105,6 +1380,8 @@
     var waitingCount = state.queue.filter(function(q) { return q.status === "Menunggu"; }).length;
     $("badge-queue").textContent = waitingCount;
     $("new-rm").value = nextRM();
+
+    $("header-sipp-display").textContent = (state.auth.sipp ? "SIPP: " + state.auth.sipp : "SIPP: Belum diatur") + (state.auth.clinicAddress ? " • " + state.auth.clinicAddress : "");
 
     // Active Patient Bar
     var ap = state.patients.find(function(p) { return p.id === state.activePatientId; });
@@ -1133,7 +1410,7 @@
     $("all-patients-tbody").innerHTML = allList.length === 0
       ? '<tr><td colspan="5" style="text-align:center;color:#64748B;">Tidak ada data pasien.</td></tr>'
       : allList.map(function(p) {
-          return '<tr><td><span class="rm-tag">' + p.rm + '</span></td><td><b>' + p.name + '</b></td><td>' + p.gender + '<br><small>' + calcAgeText(p.dob) + '</small></td><td>' + (p.address || '-') + '</td><td><button type="button" class="btn btn-primary btn-sm" data-select-patient="' + p.id + '">Periksa</button> <button type="button" class="btn btn-outline btn-sm" data-del-patient="' + p.id + '">Hapus</button></td></tr>';
+          return '<tr><td><span class="rm-tag">' + p.rm + '</span></td><td><b>' + p.name + '</b></td><td>' + p.gender + '<br><small>' + calcAgeText(p.dob) + '</small></td><td>' + (p.address || '-') + '</td><td><button type="button" class="btn btn-primary btn-sm" data-select-patient="' + p.id + '">Periksa</button> <button type="button" class="btn btn-outline btn-sm" data-edit-patient="' + p.id + '">Edit</button> <button type="button" class="btn btn-outline btn-sm" data-del-patient="' + p.id + '">Hapus</button></td></tr>';
         }).join("");
 
     // Stock & Kasir Med Dropdown
@@ -1156,11 +1433,17 @@
     var paid = Number($("kasir-paid").value) || 0;
     $("kasir-change").textContent = formatRp(Math.max(0, paid - total));
 
-    // Records
+    // Records & Summary
+    var sumTotal = state.records.reduce(function(acc, r) { return acc + (Number(r.total) || 0); }, 0);
+    $("records-summary").innerHTML = "📊 Total Kunjungan Tercatat: <b>" + state.records.length + " Pasien</b> &nbsp;•&nbsp; Total Pemasukan: <span style='color:#15803D;'>" + formatRp(sumTotal) + "</span>";
+
     $("records-list").innerHTML = state.records.length === 0
       ? '<div style="font-size:13px;color:#64748B;">Belum ada riwayat pemeriksaan tersimpan.</div>'
       : state.records.slice().reverse().map(function(r) {
-          return '<div class="list-item"><div><span class="rm-tag">' + r.rm + '</span><b>' + r.patientName + '</b> • <small>' + r.date + '</small><div style="font-size:12px;margin-top:3px;">Keluhan: ' + r.complaint + ' | Diagnosa: <b>' + (r.diagnosis || '-') + '</b></div><div style="font-size:12px;color:#15803D;font-weight:700;">Total: ' + formatRp(r.total) + '</div></div></div>';
+          var ttvLine = r.ttv ? ('<div style="font-size:11.5px;color:#334155;margin-top:3px;"><b>TTV & Lab:</b> ' + r.ttv + '</div>') : '';
+          var woundLine = r.wound ? ('<div style="font-size:11.5px;color:#334155;"><b>Luka:</b> ' + r.wound + '</div>') : '';
+          var itemsLine = (Array.isArray(r.items) && r.items.length > 0) ? ('<div style="font-size:11.5px;color:#475569;"><b>Tindakan/Obat:</b> ' + r.items.join(", ") + '</div>') : '';
+          return '<div class="list-item" style="align-items:flex-start;"><div><span class="rm-tag">' + r.rm + '</span><b>' + r.patientName + '</b> • <small>' + r.date + '</small><div style="font-size:12px;margin-top:4px;"><b>Keluhan:</b> ' + r.complaint + ' | <b>Diagnosa:</b> ' + (r.diagnosis || '-') + '</div>' + ttvLine + woundLine + itemsLine + '<div style="font-size:12px;color:#15803D;font-weight:800;margin-top:4px;">Total Biaya: ' + formatRp(r.total) + ' ' + (r.consent ? '• ✅ Informed Consent' : '') + '</div></div></div>';
         }).join("");
 
     // Queue Dropdown & List
@@ -1175,11 +1458,11 @@
     $("mon-now-name").textContent = curCall ? (curCall.name + (curCall.complaint ? " (" + curCall.complaint + ")" : "")) : "Menunggu Pemanggilan";
 
     var waitingList = state.queue.filter(function(q) { return q.status === "Menunggu"; });
-    $("mon-wait-count").textContent = "Sisa: " + waitingList.length + " Pasien";
+    $("mon-wait-count").textContent = "Sisa: " + waitingCount;
     $("mon-next-list").innerHTML = waitingList.length === 0
-      ? '<div style="font-size:13px;color:#64748B;">Tidak ada antrian menunggu.</div>'
+      ? '<div style="font-size:12.5px;color:#64748B;">Tidak ada antrian menunggu.</div>'
       : waitingList.slice(0, 6).map(function(q) {
-          return '<div class="list-item"><div><span class="rm-tag">' + q.number + '</span><b>' + q.name + '</b></div><span style="font-size:12px;font-weight:700;color:#475569;">Menunggu</span></div>';
+          return '<div class="list-item" style="padding:8px 10px;"><div><span class="rm-tag">' + q.number + '</span><b>' + q.name + '</b></div></div>';
         }).join("");
 
     $("queue-list-container").innerHTML = state.queue.length === 0
@@ -1187,6 +1470,8 @@
       : state.queue.map(function(q) {
           return '<div class="list-item"><div><span class="rm-tag">' + q.number + '</span><b>' + q.name + '</b> <small>(' + q.status + ')</small></div><div style="display:flex;gap:5px;"><button type="button" class="btn btn-primary btn-sm" data-call-q="' + q.id + '">📢 Panggil</button><button type="button" class="btn btn-outline btn-sm" data-exam-q="' + q.id + '">🩺 Periksa</button></div></div>';
         }).join("");
+
+    updateMonitorYouTubePlayer();
   }
 
   /* ==================== EVENT BINDINGS ==================== */
@@ -1242,6 +1527,8 @@
   });
 
   $("btn-open-cloud-modal").addEventListener("click", function() {
+    $("cfg-sipp").value = state.auth.sipp || "";
+    $("cfg-clinic-address").value = state.auth.clinicAddress || "";
     $("cfg-clinic-id").value = state.auth.clinicId;
     $("cfg-clinic-pin").value = state.auth.pin;
     $("cfg-firebase-url").value = state.auth.firebaseUrl;
@@ -1249,11 +1536,15 @@
   });
   $("btn-close-cloud-modal").addEventListener("click", function() { $("cloud-modal").classList.add("hidden"); });
   $("btn-save-cloud-cfg").addEventListener("click", function() {
+    state.auth.sipp = ($("cfg-sipp").value || "").trim();
+    state.auth.clinicAddress = ($("cfg-clinic-address").value || "").trim();
     state.auth.clinicId = ($("cfg-clinic-id").value || "KLINIK-ARI-01").trim();
     state.auth.pin = ($("cfg-clinic-pin").value || "123456").trim();
     state.auth.firebaseUrl = ($("cfg-firebase-url").value || DEFAULT_FB).trim();
     $("cloud-modal").classList.add("hidden");
-    pullCloud(false);
+    pushCloud();
+    renderAll();
+    showToast("Pengaturan SIPP & Cloud tersimpan!");
   });
   $("btn-copy-pairing").addEventListener("click", function() {
     var code = "SYNC-ARI:" + btoa(JSON.stringify({ clinicId: state.auth.clinicId, pin: state.auth.pin, firebaseUrl: state.auth.firebaseUrl }));
@@ -1266,6 +1557,48 @@
     $("cloud-modal").classList.add("hidden");
     $("app-shell").classList.add("hidden");
     $("login-screen").classList.remove("hidden");
+  });
+
+  // YouTube Monitor Controls
+  function applyYouTubeUrl(url) {
+    var parsed = parseYouTubeEmbedUrl(url);
+    if (!parsed) {
+      showToast("Link YouTube tidak valid. Gunakan link youtube.com atau youtu.be");
+      return;
+    }
+    state.youtubeUrl = url.trim();
+    state.youtubeUpdatedAt = Date.now();
+    if ($("yt-url-input")) $("yt-url-input").value = state.youtubeUrl;
+    pushCloud();
+    updateMonitorYouTubePlayer();
+    showToast("📺 Video YouTube dikirim ke Layar Monitor TV!");
+  }
+
+  $("btn-set-youtube").addEventListener("click", function() {
+    applyYouTubeUrl($("yt-url-input").value);
+  });
+
+  $("btn-stop-youtube").addEventListener("click", function() {
+    state.youtubeUrl = "";
+    state.youtubeUpdatedAt = Date.now();
+    if ($("yt-url-input")) $("yt-url-input").value = "";
+    pushCloud();
+    updateMonitorYouTubePlayer();
+    showToast("Video YouTube dimatikan.");
+  });
+
+  $("btn-mon-quick-yt").addEventListener("click", function() {
+    var input = prompt("Masukkan link video atau playlist YouTube:", state.youtubeUrl || DEFAULT_YT);
+    if (input !== null) {
+      if (input.trim() === "") {
+        state.youtubeUrl = "";
+        state.youtubeUpdatedAt = Date.now();
+        pushCloud();
+        updateMonitorYouTubePlayer();
+      } else {
+        applyYouTubeUrl(input);
+      }
+    }
   });
 
   // Save New Patient
@@ -1299,8 +1632,33 @@
     showToast("Pasien " + p.name + " (" + p.rm + ") tersimpan & tersinkron!");
   });
 
+  // Edit Patient Modal
+  $("btn-close-edit-patient").addEventListener("click", function() { $("edit-patient-modal").classList.add("hidden"); });
+  $("btn-save-edit-patient").addEventListener("click", function() {
+    var id = $("edit-p-id").value;
+    var p = state.patients.find(function(x) { return x.id === id; });
+    if (!p) return;
+    var name = ($("edit-p-name").value || "").trim();
+    if (!name) { showToast("Nama pasien wajib diisi!"); return; }
+    p.name = name;
+    p.gender = $("edit-p-gender").value;
+    p.dob = $("edit-p-dob").value;
+    p.phone = $("edit-p-phone").value;
+    p.allergy = $("edit-p-allergy").value;
+    p.address = $("edit-p-address").value;
+    p.updatedAt = Date.now();
+    $("edit-patient-modal").classList.add("hidden");
+    pushCloud();
+    renderAll();
+    showToast("Data pasien diperbarui!");
+  });
+
   // Delegated clicks for lists
   document.addEventListener("click", function(e) {
+    var ytPreset = e.target.getAttribute("data-yt-preset");
+    if (ytPreset) {
+      applyYouTubeUrl(ytPreset);
+    }
     var selP = e.target.getAttribute("data-select-patient");
     if (selP) {
       state.activePatientId = selP;
@@ -1308,13 +1666,30 @@
       switchTab("pemeriksaan");
       showToast("Pasien aktif dipilih.");
     }
+    var editP = e.target.getAttribute("data-edit-patient");
+    if (editP) {
+      var pObj = state.patients.find(function(x) { return x.id === editP; });
+      if (pObj) {
+        $("edit-p-id").value = pObj.id;
+        $("edit-p-name").value = pObj.name;
+        $("edit-p-gender").value = pObj.gender || "Laki-laki";
+        $("edit-p-dob").value = pObj.dob || "";
+        $("edit-p-phone").value = pObj.phone || "";
+        $("edit-p-allergy").value = pObj.allergy || "";
+        $("edit-p-address").value = pObj.address || "";
+        $("edit-patient-modal").classList.remove("hidden");
+      }
+    }
     var delP = e.target.getAttribute("data-del-patient");
     if (delP) {
-      state.patients = state.patients.filter(function(p) { return p.id !== delP; });
-      if (state.activePatientId === delP) state.activePatientId = null;
-      pushCloud();
-      renderAll();
-      showToast("Data pasien dihapus.");
+      var targetDel = state.patients.find(function(x) { return x.id === delP; });
+      if (targetDel && confirm("Yakin ingin menghapus data pasien " + targetDel.name + " (" + targetDel.rm + ")?")) {
+        state.patients = state.patients.filter(function(p) { return p.id !== delP; });
+        if (state.activePatientId === delP) state.activePatientId = null;
+        pushCloud();
+        renderAll();
+        showToast("Data pasien dihapus.");
+      }
     }
     var restockId = e.target.getAttribute("data-restock");
     if (restockId) {
@@ -1325,6 +1700,19 @@
     if (remCart !== null) {
       state.cart.splice(Number(remCart), 1);
       renderAll();
+    }
+    var addPedCart = e.target.getAttribute("data-add-ped-cart");
+    if (addPedCart) {
+      var foundMed = state.medicines.find(function(m) { return m.name.toLowerCase().indexOf(addPedCart.toLowerCase().split(" ")[0]) !== -1; });
+      if (foundMed) {
+        var existing = state.cart.find(function(c) { return c.medId === foundMed.id; });
+        if (existing) existing.qty += 1;
+        else state.cart.push({ id: "ITEM-" + Date.now(), medId: foundMed.id, name: foundMed.name, price: foundMed.price, qty: 1, isService: false });
+      } else {
+        state.cart.push({ id: "SVC-" + Date.now(), name: addPedCart, price: 15000, qty: 1, isService: true });
+      }
+      renderAll();
+      showToast(addPedCart + " ditambahkan ke Kasir!");
     }
     var callQ = e.target.getAttribute("data-call-q");
     if (callQ) {
@@ -1358,6 +1746,9 @@
   $("btn-reset-session").addEventListener("click", function() {
     state.activePatientId = null;
     state.cart = [{ id: "SVC-INIT", name: "Jasa Pemeriksaan Keperawatan", price: 35000, qty: 1, isService: true }];
+    ["exam-complaint", "exam-bp", "exam-hr", "exam-temp", "exam-rr", "exam-spo2", "exam-weight", "exam-gds", "exam-au", "exam-chol", "exam-wound", "exam-diagnosis", "exam-notes"].forEach(function(id) {
+      if ($(id)) $(id).value = "";
+    });
     renderAll();
     showToast("Sesi pemeriksaan direset.");
   });
@@ -1365,9 +1756,15 @@
   // AI Clinical Assistant
   $("btn-run-ai").addEventListener("click", function() {
     var comp = ($("exam-complaint").value || "").toLowerCase();
-    if (!comp) { showToast("Isi keluhan pasien terlebih dahulu."); return; }
+    var gds = Number($("exam-gds").value) || 0;
+    var au = parseFloat($("exam-au").value) || 0;
+    var chol = Number($("exam-chol").value) || 0;
+    if (!comp && !gds && !au && !chol) { showToast("Isi keluhan atau hasil pemeriksaan terlebih dahulu."); return; }
+
     var diag = "Observasi Klinis & Gangguan Rasa Nyaman";
     var recs = ["Paracetamol 500mg (Strip)"];
+    var alerts = [];
+
     if (comp.indexOf("demam") !== -1 || comp.indexOf("panas") !== -1) {
       diag = "Hipertermia b.d Proses Infeksi / Febris";
       recs = ["Paracetamol 500mg (Strip)", "Paracetamol Sirup 120mg/5ml"];
@@ -1384,8 +1781,15 @@
       diag = "Gangguan Integritas Kulit / Jaringan (Perawatan Luka)";
       recs = ["Salep Gentamicin / Luka", "Paracetamol 500mg (Strip)"];
     }
+
+    if (gds >= 200) alerts.push("⚠️ Gula Darah tinggi (" + gds + " mg/dL) — Edukasi diet rendah gula & kontrol ulang.");
+    if (au >= 7.0) alerts.push("⚠️ Asam Urat meningkat (" + au + " mg/dL) — Edukasi pembatasan makanan tinggi purin.");
+    if (chol >= 200) alerts.push("⚠️ Kolesterol meningkat (" + chol + " mg/dL) — Edukasi kurangi lemak jenuh & olahraga rutin.");
+
     if (!$("exam-diagnosis").value) $("exam-diagnosis").value = diag;
-    $("ai-output").innerHTML = '<div style="background:#FEF2F2;border:1.5px solid #FCA5A5;padding:12px;border-radius:10px;"><b>Diagnosa Usulan:</b> ' + diag + '<br><br><b>Obat Tersedia di Stok:</b><ul style="margin:6px 0 0 18px;padding:0;">' + recs.map(function(r) { return "<li>" + r + "</li>"; }).join("") + '</ul></div>';
+    $("ai-output").innerHTML = '<div style="background:#FEF2F2;border:1.5px solid #FCA5A5;padding:12px;border-radius:10px;"><b>Diagnosa Usulan:</b> ' + diag +
+      (alerts.length ? '<div style="margin-top:8px;color:#991B1B;font-weight:700;">' + alerts.join("<br>") + '</div>' : '') +
+      '<br><b>Obat Tersedia di Stok:</b><ul style="margin:6px 0 0 18px;padding:0;">' + recs.map(function(r) { return "<li>" + r + "</li>"; }).join("") + '</ul></div>';
   });
 
   $("btn-to-kasir").addEventListener("click", function() { switchTab("kasir"); });
@@ -1398,7 +1802,7 @@
     var name = parts[0], mgKg = parseFloat(parts[1]), concMg = parseFloat(parts[2]), concMl = parseFloat(parts[3]), freq = parts[4];
     var doseMg = (w * mgKg).toFixed(1);
     var doseMl = ((doseMg / concMg) * concMl).toFixed(1);
-    $("ped-result").innerHTML = "<b>" + name + "</b> (BB " + w + " kg)<br>Dosis Sekali Minum: <b>" + doseMg + " mg (" + doseMl + " mL)</b> • Diminum <b>" + freq + "x sehari</b>.";
+    $("ped-result").innerHTML = "<b>" + name + "</b> (BB " + w + " kg)<br>Dosis Sekali Minum: <b>" + doseMg + " mg (" + doseMl + " mL)</b> • Diminum <b>" + freq + "x sehari</b>.<br><button type='button' class='btn btn-dark btn-sm' style='margin-top:8px;' data-add-ped-cart='" + name + "'>➕ Masukkan ke Keranjang Kasir</button>";
   });
 
   // Kasir
@@ -1427,6 +1831,16 @@
         if (m) { m.stock = Math.max(0, m.stock - c.qty); m.updatedAt = Date.now(); }
       }
     });
+
+    var ttvParts = [];
+    if ($("exam-bp").value) ttvParts.push("TD " + $("exam-bp").value);
+    if ($("exam-hr").value) ttvParts.push("N " + $("exam-hr").value);
+    if ($("exam-temp").value) ttvParts.push("S " + $("exam-temp").value + "°C");
+    if ($("exam-spo2").value) ttvParts.push("SpO2 " + $("exam-spo2").value + "%");
+    if ($("exam-gds").value) ttvParts.push("GDS " + $("exam-gds").value);
+    if ($("exam-au").value) ttvParts.push("AU " + $("exam-au").value);
+    if ($("exam-chol").value) ttvParts.push("Chol " + $("exam-chol").value);
+
     state.records.push({
       id: "REC-" + Date.now(),
       rm: ap ? ap.rm : "UMUM",
@@ -1434,24 +1848,99 @@
       date: new Date().toLocaleString("id-ID"),
       complaint: $("exam-complaint").value || "-",
       diagnosis: $("exam-diagnosis").value || "-",
+      ttv: ttvParts.join(" | "),
+      wound: $("exam-wound").value || "",
+      notes: $("exam-notes").value || "",
+      consent: $("exam-consent").checked,
+      items: state.cart.map(function(c) { return c.name + " (x" + c.qty + ")"; }),
       total: total,
       updatedAt: Date.now()
     });
     pushCloud();
     renderAll();
-    showToast("✅ Rekam medis & transaksi berhasil disimpan!");
+    showToast("✅ Rekam medis lengkap & transaksi berhasil disimpan!");
   });
 
-  $("btn-print-browser").addEventListener("click", function() { window.print(); });
+  $("btn-print-browser").addEventListener("click", function() {
+    $("print-receipt-area").innerHTML = "<pre style='margin:0;white-space:pre-wrap;font-family:monospace;font-size:11px;'>" + buildReceiptText() + "</pre>";
+    window.print();
+  });
+
   $("btn-bt-connect").addEventListener("click", function() {
     if (!navigator.bluetooth) { showToast("Browser ini tidak mendukung Web Bluetooth."); return; }
-    navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: ["000018f0-0000-1000-8000-00805f9b34fb"] })
+    navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: ["000018f0-0000-1000-8000-00805f9b34fb", "49535343-fe7d-4ae5-8fa9-9fafd205e455"]
+    })
       .then(function(dev) {
         $("bt-status-pill").textContent = "🟢 Printer BT: " + (dev.name || "Terhubung");
-        showToast("Printer Bluetooth terhubung!");
-      }).catch(function() { showToast("Koneksi Bluetooth dibatalkan."); });
+        return dev.gatt.connect();
+      })
+      .then(function(server) { return server.getPrimaryServices(); })
+      .then(function(services) {
+        if (services.length > 0) return services[0].getCharacteristics();
+      })
+      .then(function(chars) {
+        if (chars) {
+          var writable = chars.find(function(c) { return c.properties.write || c.properties.writeWithoutResponse; });
+          if (writable) state.btChar = writable;
+        }
+        showToast("Printer Thermal Bluetooth siap cetak!");
+      })
+      .catch(function() { showToast("Koneksi Bluetooth dibatalkan atau gagal."); });
   });
-  $("btn-print-bt").addEventListener("click", function() { showToast("Mengirim struk ke Printer Thermal 58mm..."); });
+
+  $("btn-print-bt").addEventListener("click", function() {
+    if (!state.btChar) {
+      showToast("Hubungkan Printer BT dahulu atau gunakan tombol Print Struk 58mm.");
+      return;
+    }
+    var encoder = new TextEncoder();
+    var initCmd = new Uint8Array([0x1B, 0x40]);
+    var textBytes = encoder.encode(buildReceiptText());
+    var combined = new Uint8Array(initCmd.length + textBytes.length);
+    combined.set(initCmd);
+    combined.set(textBytes, initCmd.length);
+
+    var chunkSize = 20;
+    var promise = Promise.resolve();
+    for (var i = 0; i < combined.length; i += chunkSize) {
+      (function(chunk) {
+        promise = promise.then(function() {
+          return state.btChar.writeValue(chunk);
+        });
+      })(combined.slice(i, i + chunkSize));
+    }
+    promise.then(function() { showToast("✅ Struk berhasil dicetak ke Printer Bluetooth!"); })
+           .catch(function() { showToast("❌ Gagal mengirim data ke printer."); });
+  });
+
+  // Export CSV Laporan
+  $("btn-export-csv").addEventListener("click", function() {
+    if (state.records.length === 0) { showToast("Belum ada riwayat untuk diexport."); return; }
+    var rows = [["Tanggal", "No RM", "Nama Pasien", "Keluhan", "TTV & Lab", "Diagnosa", "Tindakan & Obat", "Total Biaya"]];
+    state.records.forEach(function(r) {
+      rows.push([
+        '"' + String(r.date || "").replace(/"/g, '""') + '"',
+        '"' + String(r.rm || "") + '"',
+        '"' + String(r.patientName || "").replace(/"/g, '""') + '"',
+        '"' + String(r.complaint || "").replace(/"/g, '""') + '"',
+        '"' + String(r.ttv || "").replace(/"/g, '""') + '"',
+        '"' + String(r.diagnosis || "").replace(/"/g, '""') + '"',
+        '"' + String((r.items || []).join("; ")).replace(/"/g, '""') + '"',
+        r.total || 0
+      ]);
+    });
+    var csvContent = "data:text/csv;charset=utf-8," + rows.map(function(e) { return e.join(","); }).join("\n");
+    var encodedUri = encodeURI(csvContent);
+    var link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "Laporan_eRM_AriAndika_" + new Date().toISOString().slice(0, 10) + ".csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast("Laporan CSV berhasil diunduh!");
+  });
 
   // Stock
   $("btn-save-med").addEventListener("click", function() {
@@ -1541,7 +2030,10 @@
     showToast("Antrian hari ini direset di semua perangkat.");
   });
 
-  $("btn-open-monitor").addEventListener("click", function() { $("monitor-overlay").classList.remove("hidden"); });
+  $("btn-open-monitor").addEventListener("click", function() {
+    $("monitor-overlay").classList.remove("hidden");
+    updateMonitorYouTubePlayer();
+  });
   $("btn-close-monitor").addEventListener("click", function() { $("monitor-overlay").classList.add("hidden"); });
 
   // Live Clock & Auto Cloud Polling every 3 seconds
@@ -1560,6 +2052,7 @@
   $("login-clinic-id").value = state.auth.clinicId || "KLINIK-ARI-01";
   $("login-pin").value = state.auth.pin || "123456";
   $("login-firebase-url").value = state.auth.firebaseUrl || DEFAULT_FB;
+  if ($("yt-url-input")) $("yt-url-input").value = state.youtubeUrl || DEFAULT_YT;
   if (state.auth.loggedIn) {
     $("login-screen").classList.add("hidden");
     $("app-shell").classList.remove("hidden");
