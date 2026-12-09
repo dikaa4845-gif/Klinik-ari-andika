@@ -167,12 +167,15 @@
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
       flex-shrink: 0;
     }
-    .mon-body {
+        .mon-body {
       flex: 1; padding: 12px 14px; display: grid;
       grid-template-columns: 1.05fr 1.45fr 0.9fr; gap: 12px; overflow-y: auto;
     }
+    .mon-body.no-video {
+      grid-template-columns: 1.35fr 1fr;
+    }
     @media (max-width: 880px) {
-      .mon-body { grid-template-columns: 1fr; }
+      .mon-body, .mon-body.no-video { grid-template-columns: 1fr; }
     }
     .mon-now {
       background: var(--primary); color: #FFFFFF; border-radius: 18px; padding: 16px;
@@ -1014,11 +1017,11 @@
     return "";
   }
 
-  function updateMonitorYouTubePlayer() {
+    function updateMonitorYouTubePlayer() {
     var frame = $("mon-youtube-frame");
-    var standby = $("mon-youtube-standby");
-    var statusEl = $("mon-yt-status");
-    if (!frame || !standby) return;
+    var mediaBox = frame ? frame.closest(".mon-media-box") : null;
+    var monBody = document.querySelector(".mon-body");
+    if (!frame || !mediaBox) return;
 
     var embedUrl = parseYouTubeEmbedUrl(state.youtubeUrl);
     if (!embedUrl) {
@@ -1026,19 +1029,16 @@
         frame.src = "about:blank";
         lastRenderedEmbed = "";
       }
-      frame.classList.add("hidden");
-      standby.classList.remove("hidden");
-      if (statusEl) { statusEl.textContent = "● Video Nonaktif"; statusEl.style.color = "#94A3B8"; }
+      mediaBox.classList.add("hidden");
+      if (monBody) monBody.classList.add("no-video");
     } else {
-      standby.classList.add("hidden");
-      frame.classList.remove("hidden");
-      if (statusEl) { statusEl.textContent = "● YouTube Aktif"; statusEl.style.color = "#4ADE80"; }
+      mediaBox.classList.remove("hidden");
+      if (monBody) monBody.classList.remove("no-video");
       if (lastRenderedEmbed !== embedUrl) {
         frame.src = embedUrl;
         lastRenderedEmbed = embedUrl;
       }
     }
-  }
 
   function saveLocal() {
     try {
@@ -1574,8 +1574,9 @@
     showToast("📺 Video YouTube dikirim ke Layar Monitor TV!");
   }
 
-  $("btn-set-youtube").addEventListener("click", function() {
-    applyYouTubeUrl($("yt-url-input").value);
+    $("btn-set-youtube").addEventListener("click", function() {
+    var val = ($("yt-url-input").value || "").trim();
+    applyYouTubeUrl(val || DEFAULT_YT);
   });
 
   $("btn-stop-youtube").addEventListener("click", function() {
