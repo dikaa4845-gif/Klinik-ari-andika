@@ -712,7 +712,7 @@
 <script>
 (function() {
   var DEFAULT_FB = "https://klinik-ari-andika-default-rtdb.asia-southeast1.firebasedatabase.app";
-  var LS_KEY = "erm_ari_andika_v4_state";
+  var LS_KEY = "erm_ari_andika_v5_state";
 
   var defaultMedicines = [
     { id: "M1", name: "Paracetamol 500mg (Strip)", price: 8000, stock: 40, updatedAt: 1 },
@@ -735,10 +735,10 @@
     queueDate: new Date().toISOString().slice(0, 10),
     queue: [],
     currentCallId: null,
+    lastCallAt: 0,
     activePatientId: null,
     cart: [{ id: "SVC-INIT", name: "Jasa Pemeriksaan Keperawatan", price: 35000, qty: 1, isService: true }],
-    btChar: null,
-    lastSpokenCallKey: ""
+    btChar: null
   };
 
   function $(id) { return document.getElementById(id); }
@@ -806,6 +806,7 @@
       queueDate: state.queueDate,
       queue: state.queue,
       currentCallId: state.currentCallId,
+      lastCallAt: state.lastCallAt || 0,
       updatedAt: Date.now()
     };
     fetch(url, {
@@ -841,12 +842,16 @@
       if (data.queueDate === today) {
         if (state.queueDate !== today) { state.queueDate = today; state.queue = []; }
         state.queue = mergeById(state.queue, data.queue || []);
-        var prevCall = state.currentCallId;
+        var prevCallAt = state.lastCallAt || 0;
+        var remoteCallAt = data.lastCallAt || 0;
         state.currentCallId = data.currentCallId || null;
-        if (state.currentCallId && state.currentCallId !== prevCall) {
-          var calledObj = state.queue.find(function(q) { return q.id === state.currentCallId; });
-          if (calledObj && !$("monitor-overlay").classList.contains("hidden")) {
-            announceQueue(calledObj);
+        if (remoteCallAt > prevCallAt) {
+          state.lastCallAt = remoteCallAt;
+          if (state.currentCallId) {
+            var calledObj = state.queue.find(function(q) { return q.id === state.currentCallId; });
+            if (calledObj && !$("monitor-overlay").classList.contains("hidden")) {
+              announceQueue(calledObj);
+            }
           }
         }
       }
@@ -946,6 +951,7 @@
       var Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
       var ctx = new Ctx();
+      if (ctx.state === "suspended") ctx.resume();
       var notes = [659.25, 830.61, 987.77, 1318.51];
       notes.forEach(function(freq, idx) {
         var osc = ctx.createOscillator();
@@ -991,10 +997,12 @@
     var numSpoken = formatQueueSpoken(qItem.number);
     var nameSpoken = expandHonorifics(qItem.name);
     var sentence = "Nomor antrian, " + numSpoken + ", atas nama " + nameSpoken + ", silakan menuju ke ruang pemeriksaan, Praktek Mandiri Ners Ari Andika.";
-    setTimeout(function() {
+    clearTimeout(window._speechTimer);
+    window._speechTimer = setTimeout(function() {
       try {
         if ("speechSynthesis" in window) {
           window.speechSynthesis.cancel();
+          window.speechSynthesis.resume();
           var utter = new SpeechSynthesisUtterance(sentence);
           utter.lang = "id-ID";
           utter.rate = 0.92;
@@ -1240,9 +1248,11 @@
     if (callQ) {
       var item = state.queue.find(function(q) { return q.id === callQ; });
       if (item) {
+        var nowTs = Date.now();
         item.status = "Dipanggil";
-        item.updatedAt = Date.now();
+        item.updatedAt = nowTs;
         state.currentCallId = item.id;
+        state.lastCallAt = nowTs;
         pushCloud();
         renderAll();
         announceQueue(item);
@@ -1410,9 +1420,11 @@
   $("btn-call-next").addEventListener("click", function() {
     var next = state.queue.find(function(q) { return q.status === "Menunggu"; });
     if (!next) { showToast("Tidak ada antrian menunggu."); return; }
+    var nowTs = Date.now();
     next.status = "Dipanggil";
-    next.updatedAt = Date.now();
+    next.updatedAt = nowTs;
     state.currentCallId = next.id;
+    state.lastCallAt = nowTs;
     pushCloud();
     renderAll();
     announceQueue(next);
@@ -1421,7 +1433,12 @@
   $("btn-recall").addEventListener("click", function() {
     var cur = state.queue.find(function(q) { return q.id === state.currentCallId; });
     if (!cur) { showToast("Belum ada antrian dipanggil."); return; }
+    var nowTs = Date.now();
+    cur.updatedAt = nowTs;
+    state.lastCallAt = nowTs;
+    pushCloud();
     announceQueue(cur);
+    showToast("Memanggil ulang " + cur.number + "...");
   });
 
   $("btn-test-voice").addEventListener("click", function() {
@@ -1432,6 +1449,7 @@
   $("btn-reset-queue").addEventListener("click", function() {
     state.queue = [];
     state.currentCallId = null;
+    state.lastCallAt = 0;
     pushCloud();
     renderAll();
     showToast("Antrian hari ini direset.");
