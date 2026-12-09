@@ -42,8 +42,7 @@
     }
     .login-header { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
     .clinic-logo {
-      width: 54px; height: 54px; min-width: 54px; border-radius: 50%;
-      border: 2.5px solid var(--primary); background: #FFFFFF;
+      width: 60px; height: 60px; min-width: 60px;
       display: flex; align-items: center; justify-content: center;
     }
     .badge-red {
@@ -158,29 +157,49 @@
     th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; }
     th { background: var(--surface); font-weight: 800; }
 
-    /* MONITOR FULLSCREEN OVERLAY */
+    /* MONITOR FULLSCREEN OVERLAY & RUNNING TEXT IKLAN */
     #monitor-overlay {
       position: fixed; inset: 0; width: 100%; height: 100dvh; z-index: 900;
-      background: #FFFFFF; display: flex; flex-direction: column;
+      background: #FFFFFF; display: flex; flex-direction: column; overflow: hidden;
     }
     .mon-header {
-      padding: 12px 18px; border-top: 6px solid var(--primary); border-bottom: 2px solid var(--border-strong);
+      padding: 10px 18px; border-top: 6px solid var(--primary); border-bottom: 2px solid var(--border-strong);
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     }
     .mon-body {
-      flex: 1; padding: 16px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; overflow-y: auto;
+      flex: 1; padding: 14px 16px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; overflow-y: auto;
     }
     @media (max-width: 720px) { .mon-body { grid-template-columns: 1fr; } }
     .mon-now {
-      background: var(--primary); color: #FFFFFF; border-radius: 20px; padding: 24px;
+      background: var(--primary); color: #FFFFFF; border-radius: 20px; padding: 20px;
       display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
     }
     .mon-number {
       background: #FFFFFF; color: var(--primary); font-size: clamp(44px, 10vw, 88px);
-      font-weight: 900; padding: 12px 32px; border-radius: 18px; margin: 14px 0; letter-spacing: 2px;
+      font-weight: 900; padding: 10px 30px; border-radius: 18px; margin: 12px 0; letter-spacing: 2px;
     }
     .mon-next {
-      border: 2px solid var(--border-strong); border-radius: 20px; padding: 16px; background: var(--surface);
+      border: 2px solid var(--border-strong); border-radius: 20px; padding: 14px; background: var(--surface);
+    }
+    .mon-ticker-bar {
+      background: #0F172A; color: #FFFFFF; border-top: 4px solid var(--primary);
+      display: flex; align-items: center; height: 46px; overflow: hidden; flex-shrink: 0;
+    }
+    .mon-ticker-label {
+      background: var(--primary); color: #FFFFFF; font-size: 12.5px; font-weight: 900;
+      padding: 0 14px; height: 100%; display: flex; align-items: center; white-space: nowrap;
+      letter-spacing: 0.5px; z-index: 2;
+    }
+    .mon-ticker-track {
+      flex: 1; overflow: hidden; white-space: nowrap; position: relative;
+    }
+    .mon-ticker-text {
+      display: inline-block; padding-left: 100%; font-size: 15px; font-weight: 700;
+      color: #FFFFFF; animation: tickerMarquee 26s linear infinite;
+    }
+    @keyframes tickerMarquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
     }
 
     /* TOAST & MODAL */
@@ -207,10 +226,23 @@
   <div class="login-card">
     <div class="login-header">
       <div class="clinic-logo">
-        <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
-          <circle cx="18" cy="18" r="16" stroke="#DC2626" stroke-width="2.5"/>
-          <rect x="15" y="9" width="6" height="18" rx="1.5" fill="#DC2626"/>
-          <rect x="9" y="15" width="18" height="6" rx="1.5" fill="#DC2626"/>
+        <svg width="60" height="60" viewBox="0 0 100 100" fill="none">
+          <defs>
+            <path id="loginTopArc" d="M 15,50 A 35,35 0 1,1 85,50" />
+            <path id="loginBottomArc" d="M 10,50 A 40,40 0 0,0 90,50" />
+          </defs>
+          <circle cx="50" cy="50" r="47" stroke="#DC2626" stroke-width="3.5" fill="#FFFFFF" />
+          <circle cx="50" cy="50" r="26" stroke="#DC2626" stroke-width="2.5" fill="#FEF2F2" />
+          <text fill="#DC2626" font-size="6.4" font-weight="900" letter-spacing="0.5" font-family="Arial, sans-serif">
+            <textPath href="#loginTopArc" startOffset="50%" text-anchor="middle">PRAKTEK MANDIRI KEPERAWATAN</textPath>
+          </text>
+          <text fill="#000000" font-size="6.6" font-weight="900" letter-spacing="0.5" font-family="Arial, sans-serif">
+            <textPath href="#loginBottomArc" startOffset="50%" text-anchor="middle">NS. ARI ANDIKA, S. KEP</textPath>
+          </text>
+          <circle cx="13" cy="50" r="2" fill="#DC2626" />
+          <circle cx="87" cy="50" r="2" fill="#DC2626" />
+          <rect x="45.5" y="36" width="9" height="28" rx="2" fill="#DC2626" />
+          <rect x="36" y="45.5" width="28" height="9" rx="2" fill="#DC2626" />
         </svg>
       </div>
       <div>
@@ -259,11 +291,24 @@
   <header class="topbar">
     <div class="topbar-row">
       <div style="display:flex;align-items:center;gap:10px;">
-        <div class="clinic-logo" style="width:44px;height:44px;min-width:44px;">
-          <svg width="26" height="26" viewBox="0 0 36 36" fill="none">
-            <circle cx="18" cy="18" r="16" stroke="#DC2626" stroke-width="2.5"/>
-            <rect x="15" y="9" width="6" height="18" rx="1.5" fill="#DC2626"/>
-            <rect x="9" y="15" width="18" height="6" rx="1.5" fill="#DC2626"/>
+        <div class="clinic-logo" style="width:54px;height:54px;min-width:54px;">
+          <svg width="54" height="54" viewBox="0 0 100 100" fill="none">
+            <defs>
+              <path id="hdrTopArc" d="M 15,50 A 35,35 0 1,1 85,50" />
+              <path id="hdrBottomArc" d="M 10,50 A 40,40 0 0,0 90,50" />
+            </defs>
+            <circle cx="50" cy="50" r="47" stroke="#DC2626" stroke-width="3.5" fill="#FFFFFF" />
+            <circle cx="50" cy="50" r="26" stroke="#DC2626" stroke-width="2.5" fill="#FEF2F2" />
+            <text fill="#DC2626" font-size="6.4" font-weight="900" letter-spacing="0.5" font-family="Arial, sans-serif">
+              <textPath href="#hdrTopArc" startOffset="50%" text-anchor="middle">PRAKTEK MANDIRI KEPERAWATAN</textPath>
+            </text>
+            <text fill="#000000" font-size="6.6" font-weight="900" letter-spacing="0.5" font-family="Arial, sans-serif">
+              <textPath href="#hdrBottomArc" startOffset="50%" text-anchor="middle">NS. ARI ANDIKA, S. KEP</textPath>
+            </text>
+            <circle cx="13" cy="50" r="2" fill="#DC2626" />
+            <circle cx="87" cy="50" r="2" fill="#DC2626" />
+            <rect x="45.5" y="36" width="9" height="28" rx="2" fill="#DC2626" />
+            <rect x="36" y="45.5" width="28" height="9" rx="2" fill="#DC2626" />
           </svg>
         </div>
         <div>
@@ -495,8 +540,9 @@
                 <select id="kasir-service-select" class="form-control">
                   <option value="Jasa Pemeriksaan Keperawatan|35000">Pemeriksaan Keperawatan (Rp 35.000)</option>
                   <option value="Perawatan Luka Sederhana|50000">Perawatan Luka Sederhana (Rp 50.000)</option>
-                  <option value="Perawatan Luka Modern / DM|85000">Perawatan Luka Modern / DM (Rp 85.000)</option>
-                  <option value="Cek Gula Darah / Asam Urat / Kolesterol|25000">Cek GDS / AU / Kolesterol (Rp 25.000)</option>
+                  <option value="Perawatan Luka Modern / Operasi|85000">Perawatan Luka Operasi / Modern (Rp 85.000)</option>
+                  <option value="Cek Tensi, Gula Darah, Asam Urat & Kolesterol|35000">Paket Cek Tensi, GDS, AU & Kolesterol (Rp 35.000)</option>
+                  <option value="Cek Gula Darah / Asam Urat / Kolesterol|25000">Cek GDS / AU / Kolesterol Satuan (Rp 25.000)</option>
                   <option value="Nebulizer / Terapi Uap|45000">Nebulizer / Terapi Uap (Rp 45.000)</option>
                   <option value="Pemasangan / Aff Infus|75000">Pemasangan / Aff Infus (Rp 75.000)</option>
                 </select>
@@ -630,7 +676,7 @@
           </div>
           <div class="form-group">
             <label class="form-label">Keluhan Singkat / Kategori</label>
-            <input type="text" id="q-complaint" class="form-control" placeholder="Contoh: Demam / Kontrol Luka" />
+            <input type="text" id="q-complaint" class="form-control" placeholder="Contoh: Demam / Cek Tensi & Gula / Perawatan Luka" />
           </div>
           <button type="button" id="btn-take-queue" class="btn btn-primary w-full">➕ Ambil Nomor Antrian & Kirim ke Monitor</button>
         </div>
@@ -643,11 +689,24 @@
 <div id="monitor-overlay" class="hidden">
   <div class="mon-header">
     <div style="display:flex;align-items:center;gap:10px;">
-      <div class="clinic-logo" style="width:46px;height:46px;">
-        <svg width="28" height="28" viewBox="0 0 36 36" fill="none">
-          <circle cx="18" cy="18" r="16" stroke="#DC2626" stroke-width="2.5"/>
-          <rect x="15" y="9" width="6" height="18" rx="1.5" fill="#DC2626"/>
-          <rect x="9" y="15" width="18" height="6" rx="1.5" fill="#DC2626"/>
+      <div class="clinic-logo" style="width:58px;height:58px;min-width:58px;">
+        <svg width="58" height="58" viewBox="0 0 100 100" fill="none">
+          <defs>
+            <path id="monTopArc" d="M 15,50 A 35,35 0 1,1 85,50" />
+            <path id="monBottomArc" d="M 10,50 A 40,40 0 0,0 90,50" />
+          </defs>
+          <circle cx="50" cy="50" r="47" stroke="#DC2626" stroke-width="3.5" fill="#FFFFFF" />
+          <circle cx="50" cy="50" r="26" stroke="#DC2626" stroke-width="2.5" fill="#FEF2F2" />
+          <text fill="#DC2626" font-size="6.4" font-weight="900" letter-spacing="0.5" font-family="Arial, sans-serif">
+            <textPath href="#monTopArc" startOffset="50%" text-anchor="middle">PRAKTEK MANDIRI KEPERAWATAN</textPath>
+          </text>
+          <text fill="#000000" font-size="6.6" font-weight="900" letter-spacing="0.5" font-family="Arial, sans-serif">
+            <textPath href="#monBottomArc" startOffset="50%" text-anchor="middle">NS. ARI ANDIKA, S. KEP</textPath>
+          </text>
+          <circle cx="13" cy="50" r="2" fill="#DC2626" />
+          <circle cx="87" cy="50" r="2" fill="#DC2626" />
+          <rect x="45.5" y="36" width="9" height="28" rx="2" fill="#DC2626" />
+          <rect x="36" y="45.5" width="28" height="9" rx="2" fill="#DC2626" />
         </svg>
       </div>
       <div>
@@ -675,6 +734,15 @@
         <span id="mon-wait-count" class="badge-red">Sisa: 0 Pasien</span>
       </div>
       <div id="mon-next-list"></div>
+    </div>
+  </div>
+  <!-- TULISAN BERJALAN / RUNNING TEXT LAYANAN PRAKTIK -->
+  <div class="mon-ticker-bar">
+    <div class="mon-ticker-label">🩺 INFO LAYANAN</div>
+    <div class="mon-ticker-track">
+      <div class="mon-ticker-text">
+        🏥 Selamat Datang di Praktek Mandiri Keperawatan Ns. Ari Andika, S. Kep &nbsp;•&nbsp; Melayani: Cek Tensi Darah, Gula Darah, Asam Urat, Kolesterol, Perawatan Luka Operasi / Luka Modern, Terapi Uap (Nebulizer), Pemeriksaan Kesehatan Umum &amp; Tindakan Keperawatan Lainnya &nbsp;•&nbsp; Harap Menunggu Panggilan Nomor Antrian Anda &nbsp;•&nbsp; Terima Kasih Atas Kepercayaan Anda 🙏
+      </div>
     </div>
   </div>
 </div>
@@ -1298,6 +1366,9 @@
     } else if (comp.indexOf("diare") !== -1 || comp.indexOf("mencret") !== -1) {
       diag = "Risiko Ketidakseimbangan Cairan / Gastroenteritis Akut";
       recs = ["Oralit Sachet (Box 5)", "Paracetamol 500mg (Strip)"];
+    } else if (comp.indexOf("luka") !== -1 || comp.indexOf("operasi") !== -1) {
+      diag = "Gangguan Integritas Kulit / Jaringan (Perawatan Luka)";
+      recs = ["Salep Gentamicin / Luka", "Paracetamol 500mg (Strip)"];
     }
     if (!$("exam-diagnosis").value) $("exam-diagnosis").value = diag;
     $("ai-output").innerHTML = '<div style="background:#FEF2F2;border:1.5px solid #FCA5A5;padding:12px;border-radius:10px;"><b>Diagnosa Usulan:</b> ' + diag + '<br><br><b>Obat Tersedia di Stok:</b><ul style="margin:6px 0 0 18px;padding:0;">' + recs.map(function(r) { return "<li>" + r + "</li>"; }).join("") + '</ul></div>';
