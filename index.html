@@ -801,6 +801,7 @@
     medicines: defaultMedicines.slice(),
     records: [],
     queueDate: new Date().toISOString().slice(0, 10),
+    queueResetAt: 0,
     queue: [],
     currentCallId: null,
     lastCallAt: 0,
@@ -872,6 +873,7 @@
       medicines: state.medicines,
       records: state.records,
       queueDate: state.queueDate,
+      queueResetAt: state.queueResetAt || 0,
       queue: state.queue,
       currentCallId: state.currentCallId,
       lastCallAt: state.lastCallAt || 0,
@@ -909,16 +911,28 @@
 
       if (data.queueDate === today) {
         if (state.queueDate !== today) { state.queueDate = today; state.queue = []; }
-        state.queue = mergeById(state.queue, data.queue || []);
-        var prevCallAt = state.lastCallAt || 0;
-        var remoteCallAt = data.lastCallAt || 0;
-        state.currentCallId = data.currentCallId || null;
-        if (remoteCallAt > prevCallAt) {
-          state.lastCallAt = remoteCallAt;
-          if (state.currentCallId) {
-            var calledObj = state.queue.find(function(q) { return q.id === state.currentCallId; });
-            if (calledObj && !$("monitor-overlay").classList.contains("hidden")) {
-              announceQueue(calledObj);
+        var remoteResetAt = data.queueResetAt || 0;
+        var localResetAt = state.queueResetAt || 0;
+
+        if (remoteResetAt > localResetAt) {
+          state.queueResetAt = remoteResetAt;
+          state.queue = Array.isArray(data.queue) ? data.queue : [];
+          state.currentCallId = data.currentCallId || null;
+          state.lastCallAt = data.lastCallAt || 0;
+        } else if (localResetAt > remoteResetAt) {
+          pushCloud();
+        } else {
+          state.queue = mergeById(state.queue, data.queue || []);
+          var prevCallAt = state.lastCallAt || 0;
+          var remoteCallAt = data.lastCallAt || 0;
+          state.currentCallId = data.currentCallId || null;
+          if (remoteCallAt > prevCallAt) {
+            state.lastCallAt = remoteCallAt;
+            if (state.currentCallId) {
+              var calledObj = state.queue.find(function(q) { return q.id === state.currentCallId; });
+              if (calledObj && !$("monitor-overlay").classList.contains("hidden")) {
+                announceQueue(calledObj);
+              }
             }
           }
         }
@@ -1521,9 +1535,10 @@
     state.queue = [];
     state.currentCallId = null;
     state.lastCallAt = 0;
+    state.queueResetAt = Date.now();
     pushCloud();
     renderAll();
-    showToast("Antrian hari ini direset.");
+    showToast("Antrian hari ini direset di semua perangkat.");
   });
 
   $("btn-open-monitor").addEventListener("click", function() { $("monitor-overlay").classList.remove("hidden"); });
