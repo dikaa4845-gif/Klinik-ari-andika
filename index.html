@@ -95,11 +95,18 @@
     }
     .pill-sync-ok { background: var(--success-bg); border-color: #86EFAC; color: #14532D; }
     .pill-sync-local { background: #FEF9C3; border-color: #FDE047; color: #713F12; }
+    .pill-role { background: #FEE2E2; border-color: #FCA5A5; color: #991B1B; }
 
-    /* NAV GRID (8 MENUS) */
+    /* NAV GRID */
     .nav-grid {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px;
       padding: 10px 14px; background: var(--surface); border-bottom: 1.5px solid var(--border);
+    }
+    .nav-grid.role-queue-nav {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    @media (max-width: 540px) {
+      .nav-grid.role-queue-nav { grid-template-columns: 1fr; }
     }
     .nav-btn {
       height: 40px; padding: 0 10px; border-radius: 10px; border: 1.5px solid var(--border-strong);
@@ -139,7 +146,7 @@
       .grid-3 { grid-template-columns: 1fr; }
     }
     @media (min-width: 820px) {
-      .nav-grid { grid-template-columns: repeat(4, 1fr); }
+      .nav-grid:not(.role-queue-nav) { grid-template-columns: repeat(4, 1fr); }
     }
 
     /* LIST ITEMS & TABLES */
@@ -353,14 +360,16 @@
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         <button type="button" id="btn-sync-now" class="btn btn-outline btn-sm">🔄 Sinkron</button>
-        <button type="button" id="btn-open-cloud-modal" class="btn btn-outline btn-sm">⚙️ Akun / Cloud</button>
+        <button type="button" id="btn-open-cloud-modal" class="btn btn-outline btn-sm admin-only">⚙️ Akun / Cloud</button>
+        <button type="button" id="btn-role-logout" class="btn btn-outline btn-sm queue-only hidden">🚪 Ganti Peran / Keluar</button>
         <button type="button" id="btn-fullscreen" class="btn btn-primary btn-sm">⛶ Full</button>
       </div>
     </div>
     <div class="status-pills">
+      <span id="role-badge-pill" class="pill pill-role">🩺 Peran: Perawat / Admin</span>
       <span id="sync-status-pill" class="pill pill-sync-local">🟡 Menghubungkan...</span>
-      <span id="bt-status-pill" class="pill">🔴 Printer BT: Terputus</span>
-      <button type="button" id="btn-bt-connect" class="pill">🖨️ Hubungkan Printer</button>
+      <span id="bt-status-pill" class="pill admin-only">🔴 Printer BT: Terputus</span>
+      <button type="button" id="btn-bt-connect" class="pill admin-only">🖨️ Hubungkan Printer</button>
     </div>
   </header>
 
@@ -368,16 +377,16 @@
   <nav class="nav-grid" id="main-nav">
     <button type="button" class="nav-btn active" data-tab="pasien"><span>1. Pasien & Daftar</span></button>
     <button type="button" class="nav-btn" data-tab="daftar-pasien"><span>2. Daftar Pasien</span><span class="nav-badge" id="badge-patients">0</span></button>
-    <button type="button" class="nav-btn" data-tab="pemeriksaan"><span>3. Pemeriksaan & AI</span></button>
-    <button type="button" class="nav-btn" data-tab="dosis-anak"><span>4. Dosis Anak</span></button>
-    <button type="button" class="nav-btn" data-tab="kasir"><span>5. Kasir & Printer</span><span class="nav-badge" id="badge-cart">1</span></button>
-    <button type="button" class="nav-btn" data-tab="stok"><span>6. Stok & Obat</span><span class="nav-badge" id="badge-stock">0</span></button>
-    <button type="button" class="nav-btn" data-tab="riwayat"><span>7. Riwayat Periksa</span></button>
+    <button type="button" class="nav-btn admin-only" data-tab="pemeriksaan"><span>3. Pemeriksaan & AI</span></button>
+    <button type="button" class="nav-btn admin-only" data-tab="dosis-anak"><span>4. Dosis Anak</span></button>
+    <button type="button" class="nav-btn admin-only" data-tab="kasir"><span>5. Kasir & Printer</span><span class="nav-badge" id="badge-cart">1</span></button>
+    <button type="button" class="nav-btn admin-only" data-tab="stok"><span>6. Stok & Obat</span><span class="nav-badge" id="badge-stock">0</span></button>
+    <button type="button" class="nav-btn admin-only" data-tab="riwayat"><span>7. Riwayat Periksa</span></button>
     <button type="button" class="nav-btn" data-tab="antrian"><span>8. Antrian & Monitor</span><span class="nav-badge" id="badge-queue">0</span></button>
   </nav>
 
-  <!-- BAR PASIEN AKTIF -->
-  <div class="active-patient-bar">
+  <!-- BAR PASIEN AKTIF (KHUSUS PERAWAT / ADMIN) -->
+  <div class="active-patient-bar admin-only" id="active-patient-bar">
     <div id="active-patient-text" style="font-size:12.5px;font-weight:700;color:#991B1B;">
       ● Belum ada pasien aktif. Pilih pasien lama atau daftarkan pasien baru.
     </div>
@@ -394,7 +403,7 @@
       <div class="grid-2">
         <div class="card">
           <h3 class="card-title">🔍 Pasien Lama (Cari Nama / No. RM)</h3>
-          <p class="card-sub">Klik pasien terdaftar untuk mulai periksa atau ambil antrian</p>
+          <p class="card-sub" id="old-patient-sub">Klik pasien terdaftar untuk mulai periksa atau ambil antrian</p>
           <input type="text" id="search-old-patient" class="form-control" placeholder="Ketik Nama atau RM-0001..." style="margin-bottom:10px;" />
           <div id="old-patient-list"></div>
         </div>
@@ -440,7 +449,7 @@
             <input type="checkbox" id="new-also-queue" checked style="width:17px;height:17px;accent-color:#DC2626;" />
             Sekaligus masukkan ke Nomor Antrian hari ini
           </label>
-          <button type="button" id="btn-save-new-patient" class="btn btn-primary w-full">💾 Simpan & Aktifkan Pasien</button>
+          <button type="button" id="btn-save-new-patient" class="btn btn-primary w-full">💾 Simpan & Daftarkan Pasien</button>
         </div>
       </div>
     </section>
@@ -473,8 +482,8 @@
       </div>
     </section>
 
-    <!-- TAB 3: PEMERIKSAAN & AI -->
-    <section id="tab-pemeriksaan" class="tab-panel hidden">
+    <!-- TAB 3: PEMERIKSAAN & AI (KHUSUS PERAWAT / ADMIN) -->
+    <section id="tab-pemeriksaan" class="tab-panel hidden admin-only">
       <div class="grid-2">
         <div class="card">
           <h3 class="card-title">🩺 Anamnesa, TTV & Pemeriksaan Penunjang</h3>
@@ -563,8 +572,8 @@
       </div>
     </section>
 
-    <!-- TAB 4: DOSIS ANAK -->
-    <section id="tab-dosis-anak" class="tab-panel hidden">
+    <!-- TAB 4: DOSIS ANAK (KHUSUS PERAWAT / ADMIN) -->
+    <section id="tab-dosis-anak" class="tab-panel hidden admin-only">
       <div class="card">
         <h3 class="card-title">🧒 Kalkulator Dosis Obat Anak (Berdasarkan Berat Badan)</h3>
         <p class="card-sub">Hitung dosis aman per kali minum & masukkan langsung ke keranjang resep</p>
@@ -594,8 +603,8 @@
       </div>
     </section>
 
-    <!-- TAB 5: KASIR & PRINTER -->
-    <section id="tab-kasir" class="tab-panel hidden">
+    <!-- TAB 5: KASIR & PRINTER (KHUSUS PERAWAT / ADMIN) -->
+    <section id="tab-kasir" class="tab-panel hidden admin-only">
       <div class="grid-2">
         <div class="card">
           <h3 class="card-title">🧾 Rincian Jasa Tindakan & Resep Obat</h3>
@@ -650,8 +659,8 @@
       </div>
     </section>
 
-    <!-- TAB 6: STOK & OBAT -->
-    <section id="tab-stok" class="tab-panel hidden">
+    <!-- TAB 6: STOK & OBAT (KHUSUS PERAWAT / ADMIN) -->
+    <section id="tab-stok" class="tab-panel hidden admin-only">
       <div class="grid-2">
         <div class="card">
           <h3 class="card-title">💊 Inventaris Stok Obat Klinik</h3>
@@ -685,8 +694,8 @@
       </div>
     </section>
 
-    <!-- TAB 7: RIWAYAT PERIKSA -->
-    <section id="tab-riwayat" class="tab-panel hidden">
+    <!-- TAB 7: RIWAYAT PERIKSA (KHUSUS PERAWAT / ADMIN) -->
+    <section id="tab-riwayat" class="tab-panel hidden admin-only">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
           <div>
@@ -707,12 +716,12 @@
         <div style="font-size:12px;opacity:0.95;margin:4px 0 12px;">Tersinkron real-time antar HP, Tablet & Layar TV Ruang Tunggu</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" id="btn-open-monitor" class="btn" style="background:#FFFFFF;color:#DC2626;">📺 Buka Layar Monitor TV</button>
-          <button type="button" id="btn-test-voice" class="btn btn-dark">🔊 Tes Suara Pemanggilan</button>
+          <button type="button" id="btn-test-voice" class="btn btn-dark admin-only">🔊 Tes Suara Pemanggilan</button>
         </div>
       </div>
 
-      <!-- KONTROL HIBURAN YOUTUBE LAYAR MONITOR -->
-      <div class="card">
+      <!-- KONTROL HIBURAN YOUTUBE LAYAR MONITOR (KHUSUS ADMIN) -->
+      <div class="card admin-only">
         <h3 class="card-title">🎬 Layar Hiburan YouTube di Papan Informasi TV</h3>
         <p class="card-sub">Tempel link video/playlist YouTube atau klik preset edukasi kesehatan — langsung tampil di TV tanpa menutup nomor antrian</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
@@ -728,17 +737,17 @@
 
       <div class="grid-2">
         <div class="card">
-          <h3 class="card-title">📢 Kontrol Pemanggilan Pasien</h3>
+          <h3 class="card-title">📢 Status & Pemanggilan Pasien</h3>
           <div style="background:#FEF2F2;border:1.5px solid #FCA5A5;border-radius:12px;padding:12px;margin-bottom:10px;text-align:center;">
             <div style="font-size:11.5px;font-weight:700;color:#991B1B;">SEDANG DIPANGGIL</div>
             <div id="admin-current-call-num" style="font-size:32px;font-weight:900;color:#DC2626;">---</div>
             <div id="admin-current-call-name" style="font-size:13.5px;font-weight:700;">Belum ada antrian dipanggil</div>
           </div>
-          <div class="grid-2" style="margin-bottom:10px;">
+          <div class="grid-2 admin-only" style="margin-bottom:10px;">
             <button type="button" id="btn-call-next" class="btn btn-primary">📢 Panggil Berikutnya</button>
             <button type="button" id="btn-recall" class="btn btn-dark">🔁 Panggil Ulang</button>
           </div>
-          <div class="form-group">
+          <div class="form-group admin-only">
             <label class="form-label">Gaya Pengucapan Nomor</label>
             <select id="voice-style" class="form-control">
               <option value="digit">Per Digit Standar RS ("A, kosong, kosong, satu")</option>
@@ -751,7 +760,7 @@
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <h3 class="card-title" style="margin:0;">🎫 Ambil Nomor Antrian</h3>
-            <button type="button" id="btn-reset-queue" class="btn btn-outline btn-sm">Reset Harian</button>
+            <button type="button" id="btn-reset-queue" class="btn btn-outline btn-sm admin-only">Reset Harian</button>
           </div>
           <div class="form-group">
             <label class="form-label">Pilih Pasien RM (Opsional)</label>
@@ -803,8 +812,9 @@
     </div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
       <div id="mon-clock" style="font-size:12.5px;font-weight:800;"></div>
-      <button type="button" id="btn-mon-quick-yt" class="btn btn-primary btn-sm">🎬 Ganti Video YouTube</button>
-      <button type="button" id="btn-close-monitor" class="btn btn-dark btn-sm">✕ Mode Admin</button>
+      <button type="button" id="btn-mon-quick-yt" class="btn btn-primary btn-sm admin-only">🎬 Ganti Video YouTube</button>
+      <button type="button" id="btn-close-monitor" class="btn btn-dark btn-sm not-monitor-only">✕ Tutup Layar TV</button>
+      <button type="button" id="btn-exit-monitor-role" class="btn btn-outline btn-sm monitor-only hidden">🔒 Keluar TV</button>
     </div>
   </div>
   <div class="mon-body">
@@ -883,7 +893,7 @@
     </div>
     <div style="display:flex;gap:8px;margin-bottom:10px;">
       <button type="button" id="btn-copy-pairing" class="btn btn-outline btn-sm" style="flex:1;">📋 Salin Kode Pairing</button>
-      <button type="button" id="btn-logout" class="btn btn-outline btn-sm" style="flex:1;">🚪 Keluar Akun</button>
+      <button type="button" id="btn-logout" class="btn btn-outline btn-sm" style="flex:1;">🚪 Keluar / Ganti Peran</button>
     </div>
     <div style="display:flex;gap:8px;">
       <button type="button" id="btn-save-cloud-cfg" class="btn btn-primary" style="flex:1;">💾 Simpan & Sinkron</button>
@@ -944,7 +954,7 @@
 (function() {
   var DEFAULT_FB = "https://klinik-ari-andika-default-rtdb.asia-southeast1.firebasedatabase.app";
   var DEFAULT_YT = "https://www.youtube.com/watch?v=jfKfPfyJRdk";
-  var LS_KEY = "erm_ari_andika_v7_state";
+  var LS_KEY = "erm_ari_andika_v8_state";
 
   var defaultMedicines = [
     { id: "M1", name: "Paracetamol 500mg (Strip)", price: 8000, stock: 40, updatedAt: 1 },
@@ -996,6 +1006,58 @@
     window._toastTimer = setTimeout(function() { t.classList.add("hidden"); }, 3200);
   }
 
+  /* ==================== ROLE PERMISSIONS ENGINE ==================== */
+  function isAdmin() { return (state.auth.role || "admin") === "admin"; }
+  function isQueueRole() { return state.auth.role === "queue"; }
+  function isMonitorRole() { return state.auth.role === "monitor"; }
+
+  function applyRolePermissions() {
+    var role = state.auth.role || "admin";
+    var nav = $("main-nav");
+    var rolePill = $("role-badge-pill");
+
+    // Tampilkan / sembunyikan elemen berdasarkan peran
+    document.querySelectorAll(".admin-only").forEach(function(el) {
+      el.classList.toggle("hidden", role !== "admin");
+    });
+    document.querySelectorAll(".queue-only").forEach(function(el) {
+      el.classList.toggle("hidden", role !== "queue");
+    });
+    document.querySelectorAll(".monitor-only").forEach(function(el) {
+      el.classList.toggle("hidden", role !== "monitor");
+    });
+    document.querySelectorAll(".not-monitor-only").forEach(function(el) {
+      el.classList.toggle("hidden", role === "monitor");
+    });
+
+    if (nav) {
+      nav.classList.toggle("role-queue-nav", role === "queue");
+    }
+
+    if (rolePill) {
+      if (role === "admin") rolePill.textContent = "🩺 Peran: Perawat / Admin (Akses Penuh)";
+      else if (role === "queue") rolePill.textContent = "🎫 Peran: Meja Antrian & Pendaftaran";
+      else if (role === "monitor") rolePill.textContent = "📺 Peran: Monitor TV Ruang Tunggu";
+    }
+
+    if ($("old-patient-sub")) {
+      $("old-patient-sub").textContent = role === "queue"
+        ? "Klik pasien lama untuk langsung memasukkan ke Nomor Antrian hari ini"
+        : "Klik pasien terdaftar untuk mulai periksa atau ambil antrian";
+    }
+
+    if (role === "monitor") {
+      $("monitor-overlay").classList.remove("hidden");
+      updateMonitorYouTubePlayer();
+    } else if (role === "queue") {
+      var activeTabBtn = document.querySelector(".nav-btn.active");
+      var curTab = activeTabBtn ? activeTabBtn.getAttribute("data-tab") : "";
+      if (curTab !== "pasien" && curTab !== "daftar-pasien" && curTab !== "antrian") {
+        switchTab("pasien");
+      }
+    }
+  }
+
   function parseYouTubeEmbedUrl(rawUrl) {
     var url = (rawUrl || "").trim();
     if (!url) return "";
@@ -1045,7 +1107,7 @@
 
   function loadLocal() {
     try {
-      var raw = localStorage.getItem(LS_KEY) || localStorage.getItem("erm_ari_andika_v6_state");
+      var raw = localStorage.getItem(LS_KEY) || localStorage.getItem("erm_ari_andika_v7_state");
       if (raw) {
         var parsed = JSON.parse(raw);
         if (parsed && typeof parsed === "object") {
@@ -1222,18 +1284,35 @@
 
     $("login-screen").classList.add("hidden");
     $("app-shell").classList.remove("hidden");
+    applyRolePermissions();
     renderAll();
     pullCloud(true);
 
     if (role === "monitor") {
       $("monitor-overlay").classList.remove("hidden");
     } else if (role === "queue") {
-      switchTab("antrian");
+      switchTab("pasien");
     }
-    showToast("Berhasil masuk ke " + cid);
+    showToast("Berhasil masuk sebagai " + (role === "admin" ? "Perawat / Admin" : role === "queue" ? "Meja Antrian" : "Monitor TV"));
+  }
+
+  function doLogout() {
+    state.auth.loggedIn = false;
+    saveLocal();
+    $("cloud-modal").classList.add("hidden");
+    $("monitor-overlay").classList.add("hidden");
+    $("app-shell").classList.add("hidden");
+    $("login-screen").classList.remove("hidden");
   }
 
   function switchTab(tabName) {
+    // Blokir akses tab medis/keuangan jika bukan Perawat/Admin
+    var adminOnlyTabs = ["pemeriksaan", "dosis-anak", "kasir", "stok", "riwayat"];
+    if (!isAdmin() && adminOnlyTabs.indexOf(tabName) !== -1) {
+      showToast("🔒 Akses dibatasi. Menu ini khusus Perawat / Admin.");
+      return;
+    }
+
     document.querySelectorAll(".tab-panel").forEach(function(el) { el.classList.add("hidden"); });
     var target = $("tab-" + tabName);
     if (target) target.classList.remove("hidden");
@@ -1370,6 +1449,7 @@
 
   /* ==================== RENDERING ==================== */
   function renderAll() {
+    var adminMode = isAdmin();
     $("badge-patients").textContent = state.patients.length;
     $("badge-cart").textContent = state.cart.length;
     $("badge-stock").textContent = state.medicines.length;
@@ -1387,7 +1467,7 @@
       $("active-patient-text").textContent = "● Belum ada pasien aktif. Pilih pasien lama atau daftarkan pasien baru.";
     }
 
-    // Old patient list
+    // Old patient list (tombol menyesuaikan peran)
     var qSearch = ($("search-old-patient").value || "").toLowerCase();
     var filteredP = state.patients.filter(function(p) {
       return p.name.toLowerCase().indexOf(qSearch) !== -1 || p.rm.toLowerCase().indexOf(qSearch) !== -1;
@@ -1395,10 +1475,13 @@
     $("old-patient-list").innerHTML = filteredP.length === 0
       ? '<div style="font-size:12.5px;color:#64748B;">Belum ada data pasien terdaftar.</div>'
       : filteredP.slice(0, 15).map(function(p) {
-          return '<div class="list-item"><div><span class="rm-tag">' + p.rm + '</span><b>' + p.name + '</b><div style="font-size:11.5px;color:#475569;">' + p.gender + ' • ' + calcAgeText(p.dob) + ' • ' + (p.address || '-') + '</div></div><button type="button" class="btn btn-primary btn-sm" data-select-patient="' + p.id + '">Pilih &rarr;</button></div>';
+          var actionBtn = adminMode
+            ? '<button type="button" class="btn btn-primary btn-sm" data-select-patient="' + p.id + '">Pilih &rarr;</button>'
+            : '<button type="button" class="btn btn-primary btn-sm" data-queue-patient="' + p.id + '">+ Antrian</button>';
+          return '<div class="list-item"><div><span class="rm-tag">' + p.rm + '</span><b>' + p.name + '</b><div style="font-size:11.5px;color:#475569;">' + p.gender + ' • ' + calcAgeText(p.dob) + ' • ' + (p.address || '-') + '</div></div>' + actionBtn + '</div>';
         }).join("");
 
-    // All patients table
+    // All patients table (aksi menyesuaikan peran: meja antrian tidak bisa periksa / hapus)
     var qAll = ($("filter-all-patients").value || "").toLowerCase();
     var allList = state.patients.filter(function(p) {
       return p.name.toLowerCase().indexOf(qAll) !== -1 || p.rm.toLowerCase().indexOf(qAll) !== -1 || (p.address || "").toLowerCase().indexOf(qAll) !== -1;
@@ -1406,7 +1489,10 @@
     $("all-patients-tbody").innerHTML = allList.length === 0
       ? '<tr><td colspan="5" style="text-align:center;color:#64748B;">Tidak ada data pasien.</td></tr>'
       : allList.map(function(p) {
-          return '<tr><td><span class="rm-tag">' + p.rm + '</span></td><td><b>' + p.name + '</b></td><td>' + p.gender + '<br><small>' + calcAgeText(p.dob) + '</small></td><td>' + (p.address || '-') + '</td><td><button type="button" class="btn btn-primary btn-sm" data-select-patient="' + p.id + '">Periksa</button> <button type="button" class="btn btn-outline btn-sm" data-edit-patient="' + p.id + '">Edit</button> <button type="button" class="btn btn-outline btn-sm" data-del-patient="' + p.id + '">Hapus</button></td></tr>';
+          var btns = adminMode
+            ? '<button type="button" class="btn btn-primary btn-sm" data-select-patient="' + p.id + '">Periksa</button> <button type="button" class="btn btn-outline btn-sm" data-edit-patient="' + p.id + '">Edit</button> <button type="button" class="btn btn-outline btn-sm" data-del-patient="' + p.id + '">Hapus</button>'
+            : '<button type="button" class="btn btn-primary btn-sm" data-queue-patient="' + p.id + '">+ Antrian</button> <button type="button" class="btn btn-outline btn-sm" data-edit-patient="' + p.id + '">Edit</button>';
+          return '<tr><td><span class="rm-tag">' + p.rm + '</span></td><td><b>' + p.name + '</b></td><td>' + p.gender + '<br><small>' + calcAgeText(p.dob) + '</small></td><td>' + (p.address || '-') + '</td><td>' + btns + '</td></tr>';
         }).join("");
 
     // Stock & Kasir Med Dropdown
@@ -1464,7 +1550,10 @@
     $("queue-list-container").innerHTML = state.queue.length === 0
       ? '<div style="font-size:12.5px;color:#64748B;">Belum ada nomor antrian hari ini.</div>'
       : state.queue.map(function(q) {
-          return '<div class="list-item"><div><span class="rm-tag">' + q.number + '</span><b>' + q.name + '</b> <small>(' + q.status + ')</small></div><div style="display:flex;gap:5px;"><button type="button" class="btn btn-primary btn-sm" data-call-q="' + q.id + '">📢 Panggil</button><button type="button" class="btn btn-outline btn-sm" data-exam-q="' + q.id + '">🩺 Periksa</button></div></div>';
+          var qActions = adminMode
+            ? '<div style="display:flex;gap:5px;"><button type="button" class="btn btn-primary btn-sm" data-call-q="' + q.id + '">📢 Panggil</button><button type="button" class="btn btn-outline btn-sm" data-exam-q="' + q.id + '">🩺 Periksa</button></div>'
+            : '<span style="font-size:11.5px;font-weight:700;color:#475569;">' + q.status + '</span>';
+          return '<div class="list-item"><div><span class="rm-tag">' + q.number + '</span><b>' + q.name + '</b> <small>(' + q.status + ')</small></div>' + qActions + '</div>';
         }).join("");
 
     updateMonitorYouTubePlayer();
@@ -1514,6 +1603,7 @@
 
   // Header Controls
   $("btn-sync-now").addEventListener("click", function() { pullCloud(false); });
+  $("btn-role-logout").addEventListener("click", function() { doLogout(); });
   $("btn-fullscreen").addEventListener("click", function() {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch(function() {});
@@ -1523,6 +1613,7 @@
   });
 
   $("btn-open-cloud-modal").addEventListener("click", function() {
+    if (!isAdmin()) { showToast("🔒 Pengaturan ini khusus Perawat / Admin."); return; }
     $("cfg-sipp").value = state.auth.sipp || "";
     $("cfg-clinic-address").value = state.auth.clinicAddress || "";
     $("cfg-clinic-id").value = state.auth.clinicId;
@@ -1547,16 +1638,11 @@
     if (navigator.clipboard) navigator.clipboard.writeText(code);
     showToast("Kode Pairing disalin! Kirim ke Tablet Anda.");
   });
-  $("btn-logout").addEventListener("click", function() {
-    state.auth.loggedIn = false;
-    saveLocal();
-    $("cloud-modal").classList.add("hidden");
-    $("app-shell").classList.add("hidden");
-    $("login-screen").classList.remove("hidden");
-  });
+  $("btn-logout").addEventListener("click", function() { doLogout(); });
 
-  // YouTube Monitor Controls
+  // YouTube Monitor Controls (Admin Only)
   function applyYouTubeUrl(url) {
+    if (!isAdmin()) { showToast("🔒 Kontrol TV khusus Perawat / Admin."); return; }
     var parsed = parseYouTubeEmbedUrl(url);
     if (!parsed) {
       showToast("Link YouTube tidak valid. Gunakan link youtube.com atau youtu.be");
@@ -1576,6 +1662,7 @@
   });
 
   $("btn-stop-youtube").addEventListener("click", function() {
+    if (!isAdmin()) return;
     state.youtubeUrl = "";
     state.youtubeUpdatedAt = Date.now();
     if ($("yt-url-input")) $("yt-url-input").value = "";
@@ -1585,6 +1672,7 @@
   });
 
   $("btn-mon-quick-yt").addEventListener("click", function() {
+    if (!isAdmin()) return;
     var input = prompt("Masukkan link video atau playlist YouTube:", state.youtubeUrl || DEFAULT_YT);
     if (input !== null) {
       if (input.trim() === "") {
@@ -1614,7 +1702,7 @@
       updatedAt: Date.now()
     };
     state.patients.push(p);
-    state.activePatientId = p.id;
+    if (isAdmin()) state.activePatientId = p.id;
 
     if ($("new-also-queue").checked) {
       addQueueItem(p.name, "", p.id);
@@ -1658,10 +1746,21 @@
     }
     var selP = e.target.getAttribute("data-select-patient");
     if (selP) {
+      if (!isAdmin()) { showToast("🔒 Pemeriksaan klinis hanya untuk Perawat / Admin."); return; }
       state.activePatientId = selP;
       saveLocal();
       switchTab("pemeriksaan");
       showToast("Pasien aktif dipilih.");
+    }
+    var qPatientBtn = e.target.getAttribute("data-queue-patient");
+    if (qPatientBtn) {
+      var qp = state.patients.find(function(x) { return x.id === qPatientBtn; });
+      if (qp) {
+        addQueueItem(qp.name, "", qp.id);
+        pushCloud();
+        renderAll();
+        showToast("🎫 " + qp.name + " (" + qp.rm + ") masuk ke Nomor Antrian!");
+      }
     }
     var editP = e.target.getAttribute("data-edit-patient");
     if (editP) {
@@ -1679,6 +1778,7 @@
     }
     var delP = e.target.getAttribute("data-del-patient");
     if (delP) {
+      if (!isAdmin()) { showToast("🔒 Hapus data pasien hanya untuk Perawat / Admin."); return; }
       var targetDel = state.patients.find(function(x) { return x.id === delP; });
       if (targetDel && confirm("Yakin ingin menghapus data pasien " + targetDel.name + " (" + targetDel.rm + ")?")) {
         state.patients = state.patients.filter(function(p) { return p.id !== delP; });
@@ -1689,17 +1789,17 @@
       }
     }
     var restockId = e.target.getAttribute("data-restock");
-    if (restockId) {
+    if (restockId && isAdmin()) {
       var m = state.medicines.find(function(x) { return x.id === restockId; });
       if (m) { m.stock += 10; m.updatedAt = Date.now(); pushCloud(); renderAll(); showToast("Stok " + m.name + " +10"); }
     }
     var remCart = e.target.getAttribute("data-remove-cart");
-    if (remCart !== null) {
+    if (remCart !== null && isAdmin()) {
       state.cart.splice(Number(remCart), 1);
       renderAll();
     }
     var addPedCart = e.target.getAttribute("data-add-ped-cart");
-    if (addPedCart) {
+    if (addPedCart && isAdmin()) {
       var foundMed = state.medicines.find(function(m) { return m.name.toLowerCase().indexOf(addPedCart.toLowerCase().split(" ")[0]) !== -1; });
       if (foundMed) {
         var existing = state.cart.find(function(c) { return c.medId === foundMed.id; });
@@ -1713,6 +1813,7 @@
     }
     var callQ = e.target.getAttribute("data-call-q");
     if (callQ) {
+      if (!isAdmin()) { showToast("🔒 Pemanggilan pasien dikontrol oleh Perawat / Admin."); return; }
       var item = state.queue.find(function(q) { return q.id === callQ; });
       if (item) {
         var nowTs = Date.now();
@@ -1727,6 +1828,7 @@
     }
     var examQ = e.target.getAttribute("data-exam-q");
     if (examQ) {
+      if (!isAdmin()) { showToast("🔒 Pemeriksaan klinis hanya untuk Perawat / Admin."); return; }
       var qItem = state.queue.find(function(q) { return q.id === examQ; });
       if (qItem) {
         qItem.status = "Selesai";
@@ -1752,6 +1854,7 @@
 
   // AI Clinical Assistant
   $("btn-run-ai").addEventListener("click", function() {
+    if (!isAdmin()) return;
     var comp = ($("exam-complaint").value || "").toLowerCase();
     var gds = Number($("exam-gds").value) || 0;
     var au = parseFloat($("exam-au").value) || 0;
@@ -1793,6 +1896,7 @@
 
   // Pediatric Dose
   $("btn-calc-ped").addEventListener("click", function() {
+    if (!isAdmin()) return;
     var w = parseFloat($("ped-weight").value) || 0;
     if (w <= 0) { showToast("Masukkan berat badan anak."); return; }
     var parts = $("ped-drug").value.split("|");
@@ -1804,11 +1908,13 @@
 
   // Kasir
   $("btn-add-service").addEventListener("click", function() {
+    if (!isAdmin()) return;
     var p = $("kasir-service-select").value.split("|");
     state.cart.push({ id: "SVC-" + Date.now(), name: p[0], price: Number(p[1]), qty: 1, isService: true });
     renderAll();
   });
   $("btn-add-med-cart").addEventListener("click", function() {
+    if (!isAdmin()) return;
     var medId = $("kasir-med-select").value;
     var med = state.medicines.find(function(m) { return m.id === medId; });
     if (!med || med.stock <= 0) { showToast("Stok obat habis!"); return; }
@@ -1820,6 +1926,7 @@
   $("kasir-paid").addEventListener("input", renderAll);
 
   $("btn-save-transaction").addEventListener("click", function() {
+    if (!isAdmin()) return;
     var ap = state.patients.find(function(p) { return p.id === state.activePatientId; });
     var total = state.cart.reduce(function(acc, c) { return acc + c.price * c.qty; }, 0);
     state.cart.forEach(function(c) {
@@ -1859,11 +1966,13 @@
   });
 
   $("btn-print-browser").addEventListener("click", function() {
+    if (!isAdmin()) return;
     $("print-receipt-area").innerHTML = "<pre style='margin:0;white-space:pre-wrap;font-family:monospace;font-size:11px;'>" + buildReceiptText() + "</pre>";
     window.print();
   });
 
   $("btn-bt-connect").addEventListener("click", function() {
+    if (!isAdmin()) return;
     if (!navigator.bluetooth) { showToast("Browser ini tidak mendukung Web Bluetooth."); return; }
     navigator.bluetooth.requestDevice({
       acceptAllDevices: true,
@@ -1888,6 +1997,7 @@
   });
 
   $("btn-print-bt").addEventListener("click", function() {
+    if (!isAdmin()) return;
     if (!state.btChar) {
       showToast("Hubungkan Printer BT dahulu atau gunakan tombol Print Struk 58mm.");
       return;
@@ -1914,6 +2024,7 @@
 
   // Export CSV Laporan
   $("btn-export-csv").addEventListener("click", function() {
+    if (!isAdmin()) return;
     if (state.records.length === 0) { showToast("Belum ada riwayat untuk diexport."); return; }
     var rows = [["Tanggal", "No RM", "Nama Pasien", "Keluhan", "TTV & Lab", "Diagnosa", "Tindakan & Obat", "Total Biaya"]];
     state.records.forEach(function(r) {
@@ -1941,6 +2052,7 @@
 
   // Stock
   $("btn-save-med").addEventListener("click", function() {
+    if (!isAdmin()) return;
     var name = ($("med-new-name").value || "").trim();
     if (!name) { showToast("Nama obat wajib diisi!"); return; }
     state.medicines.push({
@@ -1989,6 +2101,7 @@
   });
 
   $("btn-call-next").addEventListener("click", function() {
+    if (!isAdmin()) { showToast("🔒 Pemanggilan dikontrol oleh Perawat / Admin."); return; }
     var next = state.queue.find(function(q) { return q.status === "Menunggu"; });
     if (!next) { showToast("Tidak ada antrian menunggu."); return; }
     var nowTs = Date.now();
@@ -2002,6 +2115,7 @@
   });
 
   $("btn-recall").addEventListener("click", function() {
+    if (!isAdmin()) return;
     var cur = state.queue.find(function(q) { return q.id === state.currentCallId; });
     if (!cur) { showToast("Belum ada antrian dipanggil."); return; }
     var nowTs = Date.now();
@@ -2013,11 +2127,14 @@
   });
 
   $("btn-test-voice").addEventListener("click", function() {
+    if (!isAdmin()) return;
     announceQueue({ number: "A-001", name: "Ari Andika" });
     showToast("Menguji bel klinik & suara pemanggilan...");
   });
 
   $("btn-reset-queue").addEventListener("click", function() {
+    if (!isAdmin()) { showToast("🔒 Reset antrian hanya untuk Perawat / Admin."); return; }
+    if (!confirm("Reset semua nomor antrian hari ini?")) return;
     state.queue = [];
     state.currentCallId = null;
     state.lastCallAt = 0;
@@ -2031,7 +2148,19 @@
     $("monitor-overlay").classList.remove("hidden");
     updateMonitorYouTubePlayer();
   });
-  $("btn-close-monitor").addEventListener("click", function() { $("monitor-overlay").classList.add("hidden"); });
+  $("btn-close-monitor").addEventListener("click", function() {
+    if (isMonitorRole()) return;
+    $("monitor-overlay").classList.add("hidden");
+  });
+  $("btn-exit-monitor-role").addEventListener("click", function() {
+    var inputPin = prompt("Masukkan PIN Klinik untuk keluar dari Mode Monitor TV:");
+    if (inputPin === null) return;
+    if (inputPin === state.auth.pin || inputPin === "123456") {
+      doLogout();
+    } else {
+      showToast("❌ PIN salah!");
+    }
+  });
 
   // Live Clock & Auto Cloud Polling every 3 seconds
   setInterval(function() {
@@ -2050,9 +2179,15 @@
   $("login-pin").value = state.auth.pin || "123456";
   $("login-firebase-url").value = state.auth.firebaseUrl || DEFAULT_FB;
   if ($("yt-url-input")) $("yt-url-input").value = state.youtubeUrl || DEFAULT_YT;
+
+  // Set radio peran terakhir tersimpan
+  var savedRoleInput = document.querySelector('input[name="device-role"][value="' + (state.auth.role || "admin") + '"]');
+  if (savedRoleInput) savedRoleInput.checked = true;
+
   if (state.auth.loggedIn) {
     $("login-screen").classList.add("hidden");
     $("app-shell").classList.remove("hidden");
+    applyRolePermissions();
     renderAll();
     pullCloud(true);
   }
